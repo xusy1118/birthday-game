@@ -1,0 +1,2394 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>赠陈·生辰消趣</title>
+<style>
+/* =====================================================================
+   1.0 CSS Custom Properties — 国风设计令牌
+   CUSTOM: 修改配色在此调整色值
+   ===================================================================== */
+:root {
+  --rice: #F5F0E8;
+  --rice-deep: #E8DDD0;
+  --ink: #3C3C3C;
+  --ink-light: #6B6560;
+  --cinnabar: #C44D4D;
+  --cinnabar-light: #DF8B8B;
+  --celadon: #7A9A95;
+  --celadon-light: #A3B8B5;
+  --jade: #B7C9B1;
+  --jade-deep: #8FA88D;
+  --gold: #C9A96E;
+  --gold-light: #E0CFA8;
+  --shadow: 0 2px 12px rgba(60,60,60,0.08);
+  --shadow-lg: 0 6px 24px rgba(60,60,60,0.12);
+  --radius: 8px;
+}
+
+/* 1.1 Reset & Typography */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+@font-face {
+  font-family: 'GuFeng';
+  src: local('STKaiti'), local('KaiTi'), local('SimSun'), local('serif');
+}
+
+body {
+  font-family: 'GuFeng', 'STKaiti', 'KaiTi', 'SimSun', serif;
+  background: var(--rice);
+  background-image:
+    radial-gradient(ellipse at 20% 80%, rgba(122,154,149,0.08) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 20%, rgba(196,77,77,0.05) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(201,169,110,0.06) 0%, transparent 60%);
+  min-height: 100vh; min-height: 100dvh;
+  display: flex; justify-content: center; align-items: center;
+  user-select: none; -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden; color: var(--ink);
+}
+
+/* 1.2 Game Wrapper */
+.game-wrapper {
+  position: relative;
+  width: min(96vw, 540px);
+  background: linear-gradient(180deg, #FBF8F2 0%, #F5F0E8 30%, #EDE4D3 100%);
+  border: 1px solid rgba(60,60,60,0.08);
+  border-radius: 12px;
+  box-shadow: var(--shadow-lg);
+  padding: clamp(10px, 2vw, 18px);
+  z-index: 1;
+  transition: transform 0.1s ease;
+}
+
+/* 1.3 Header */
+.header { text-align: center; margin-bottom: clamp(4px, 1vw, 10px); }
+.header h1 {
+  font-size: clamp(20px, 4vw, 30px); font-weight: 700;
+  color: var(--ink); letter-spacing: 4px;
+  text-shadow: 1px 1px 2px rgba(60,60,60,0.1);
+  position: relative; display: inline-block;
+}
+.header h1::after {
+  content: '';
+  position: absolute; bottom: -4px; left: 10%; right: 10%; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--cinnabar-light), transparent);
+}
+.subtitle {
+  font-size: clamp(11px, 1.5vw, 14px); color: var(--ink-light);
+  letter-spacing: 2px; margin-top: 6px;
+}
+
+/* 1.4 Save Bar */
+.save-bar { display: flex; justify-content: center; gap: 10px; margin-bottom: 6px; }
+.save-btn {
+  padding: 6px 16px; border: 1px solid var(--celadon-light);
+  border-radius: 20px; background: transparent; color: var(--celadon);
+  font-family: inherit; font-size: clamp(10px, 1.3vw, 13px); cursor: pointer;
+  transition: all 0.2s; letter-spacing: 1px;
+}
+.save-btn:hover { background: rgba(122,154,149,0.08); }
+.save-btn.danger { border-color: var(--cinnabar-light); color: var(--cinnabar); }
+.save-btn.danger:hover { background: rgba(196,77,77,0.06); }
+
+/* 1.5 Stats Bar */
+.stats-bar {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: clamp(4px, 0.8vw, 8px); margin-bottom: 6px;
+}
+.stat-item {
+  background: rgba(245,240,232,0.8); border: 1px solid rgba(60,60,60,0.06);
+  border-radius: var(--radius); padding: clamp(4px, 0.8vw, 8px) 2px; text-align: center;
+}
+.stat-item .label { font-size: clamp(8px, 1.1vw, 10px); color: var(--ink-light); letter-spacing: 1px; }
+.stat-item .value { font-size: clamp(14px, 2vw, 18px); font-weight: 700; color: var(--ink); }
+
+/* 1.6 Power Bar */
+.power-bar { display: flex; justify-content: center; gap: 12px; margin-bottom: 6px; }
+.power-btn {
+  display: flex; align-items: center; gap: 6px; padding: 7px 16px;
+  border: 1px solid rgba(60,60,60,0.12); border-radius: 24px;
+  background: linear-gradient(180deg, #FBF8F2, #F0EBE0);
+  font-family: inherit; font-size: clamp(11px, 1.4vw, 14px);
+  color: var(--ink); cursor: pointer; transition: all 0.2s; letter-spacing: 1px;
+}
+.power-btn:hover { border-color: var(--gold); }
+.power-btn:active { transform: scale(0.96); }
+.power-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.power-btn.using { animation: powerFlash 0.5s ease; }
+@keyframes powerFlash {
+  0%,100% { box-shadow: none; }
+  50% { box-shadow: 0 0 20px rgba(201,169,110,0.6), 0 0 40px rgba(201,169,110,0.3); }
+}
+.power-btn .badge {
+  background: var(--cinnabar); color: #FFF; font-size: 10px;
+  min-width: 18px; height: 18px; border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* =====================================================================
+   2.0 Board & Tiles — 3D堆叠水墨方块
+   ===================================================================== */
+.board-wrapper {
+  position: relative; width: 100%; margin: 0 auto;
+  border-radius: 12px; overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(60,60,60,0.06);
+  padding: clamp(2px, 0.4vw, 4px);
+  background: rgba(60,60,60,0.03);
+}
+
+/* 粒子特效画布 */
+#fxCanvas {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 3;
+}
+
+.game-board {
+  display: grid;
+  gap: clamp(1.5px, 0.3vw, 3px);
+  border-radius: 8px;
+}
+
+/* ---- 3D Tile ---- */
+.cell {
+  aspect-ratio: 1; border-radius: clamp(3px, 0.6vw, 6px);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; position: relative;
+  /* 3D堆叠阴影层 */
+  box-shadow:
+    0 1px 0 0 rgba(0,0,0,0.04),
+    0 2px 0 0 rgba(0,0,0,0.06),
+    0 3px 0 0 rgba(0,0,0,0.05),
+    0 4px 10px rgba(0,0,0,0.08);
+  transition: transform 0.12s cubic-bezier(0.34,1.56,0.64,1),
+              box-shadow 0.12s ease;
+  overflow: hidden;
+}
+.cell .tile-inner {
+  width: 100%; height: 100%; display: flex; align-items: center;
+  justify-content: center; position: relative; z-index: 1;
+}
+.cell .tile-inner svg {
+  width: 72%; height: 72%; display: block;
+}
+.cell::before {
+  /* 宣纸纹理 */
+  content: ''; position: absolute; inset: 0; z-index: 2;
+  background: radial-gradient(ellipse at 30% 70%, rgba(139,134,128,0.05) 0%, transparent 60%);
+  pointer-events: none;
+}
+.cell::after {
+  /* 水墨纹理叠层 */
+  content: ''; position: absolute; inset: 0; z-index: 0;
+  opacity: 0.06; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='64' height='64' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+}
+
+.cell:active { transform: scale(0.94); }
+.cell.selected {
+  transform: scale(1.06);
+  box-shadow: 0 0 0 2.5px var(--cinnabar), 0 4px 16px rgba(196,77,77,0.3);
+  z-index: 4;
+}
+
+/* 多层方块样式 */
+.cell.layer-2 .tile-inner {
+  box-shadow: inset 0 0 0 2px rgba(201,169,110,0.5);
+}
+.cell.layer-2::before {
+  background: radial-gradient(ellipse at 30% 70%, rgba(201,169,110,0.12) 0%, transparent 60%);
+}
+
+/* 方块动画 */
+.cell.matched { animation: tilePop 0.4s ease forwards; }
+.cell.falling { animation: tileFall 0.32s cubic-bezier(0.34,1.56,0.64,1); }
+.cell.new-spawn { animation: tileSpawn 0.35s ease-out; }
+.cell.swap-left { animation: swapL 0.2s ease; }
+.cell.swap-right { animation: swapR 0.2s ease; }
+.cell.swap-up { animation: swapU 0.2s ease; }
+.cell.swap-down { animation: swapD 0.2s ease; }
+.cell.conveyor-shift { animation: conveyorSlide 0.35s ease; }
+
+@keyframes tilePop {
+  0% { transform: scale(1); opacity: 1; }
+  25% { transform: scale(1.2); opacity: 0.8; }
+  100% { transform: scale(0); opacity: 0; }
+}
+@keyframes tileFall {
+  0% { transform: translateY(-80px) scale(0.85); opacity: 0.3;
+       box-shadow: 0 1px 0 0 rgba(0,0,0,0.04), 0 8px 20px rgba(0,0,0,0.15); }
+  70% { transform: translateY(3px) scale(1.02); opacity: 1;
+        box-shadow: 0 1px 0 0 rgba(0,0,0,0.04), 0 2px 0 0 rgba(0,0,0,0.06), 0 3px 0 0 rgba(0,0,0,0.05), 0 1px 6px rgba(0,0,0,0.06); }
+  100% { transform: translateY(0) scale(1); opacity: 1;
+         box-shadow: 0 1px 0 0 rgba(0,0,0,0.04), 0 2px 0 0 rgba(0,0,0,0.06), 0 3px 0 0 rgba(0,0,0,0.05), 0 4px 10px rgba(0,0,0,0.08); }
+}
+@keyframes tileSpawn {
+  0% { transform: translateY(-60px) scale(0.8); opacity: 0; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+@keyframes swapL { 0% { transform: translateX(0); } 40% { transform: translateX(-15px); } 100% { transform: translateX(0); } }
+@keyframes swapR { 0% { transform: translateX(0); } 40% { transform: translateX(15px); } 100% { transform: translateX(0); } }
+@keyframes swapU { 0% { transform: translateY(0); } 40% { transform: translateY(-15px); } 100% { transform: translateY(0); } }
+@keyframes swapD { 0% { transform: translateY(0); } 40% { transform: translateY(15px); } 100% { transform: translateY(0); } }
+@keyframes conveyorSlide {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(0); }
+}
+
+/* 障碍物样式 */
+.cell.obs-vine {
+  background: linear-gradient(135deg, #C5C0B0, #B5B0A0) !important;
+  cursor: default; box-shadow: inset 0 0 0 2px rgba(80,120,60,0.35);
+}
+.cell.obs-rock {
+  background: linear-gradient(135deg, #B8B0AA, #A5A09A) !important;
+  cursor: default; box-shadow: inset 0 3px 8px rgba(60,60,60,0.18);
+}
+.cell.obs-umbrella {
+  background: linear-gradient(135deg, #D8CDC0, #C8B8A8) !important;
+  cursor: default; box-shadow: inset 0 0 0 2px rgba(160,120,90,0.35);
+}
+
+/* 无障碍物格子底色微调 */
+.cell { background: linear-gradient(135deg, #F8F4EC, #EDE8DC); }
+
+/* =====================================================================
+   3.0 Jade Rabbit — 玉兔桌宠
+   ===================================================================== */
+.rabbit {
+  position: absolute; z-index: 10; pointer-events: none;
+  width: clamp(32px, 6vw, 52px); height: clamp(32px, 6vw, 52px);
+  transform: translate(-50%, -50%);
+  transition: left 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+              top 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  filter: drop-shadow(0 2px 4px rgba(60,60,60,0.3));
+}
+.rabbit svg { width: 100%; height: 100%; display: block; }
+
+/* 兔子状态动画 */
+.rabbit.state-idle { animation: rbIdle 2.5s ease-in-out infinite; }
+.rabbit.state-wander { animation: rbHop 0.5s ease-in-out infinite; }
+.rabbit.state-pause { animation: rbIdle 1.5s ease-in-out infinite; }
+.rabbit.state-pace { animation: rbPace 0.6s ease-in-out infinite; }
+.rabbit.state-spin { animation: rbSpin 1.5s ease-in-out; }
+.rabbit.state-lie_down { animation: rbLie 0.4s ease forwards; }
+.rabbit.state-react_gentle { animation: rbShake 0.5s ease; }
+.rabbit.state-react_jump { animation: rbJump 0.6s ease; }
+.rabbit.state-react_spin { animation: rbSpinFast 1.2s ease; }
+.rabbit.state-react_lie { animation: rbLieReact 0.3s ease forwards; }
+.rabbit.state-startled { animation: rbFlee 0.5s ease; }
+
+/* 耳朵独立动画（在pause状态下触发） */
+.rabbit.ear-flick .rb-ear-left  { animation: earFlick 0.3s ease; }
+.rabbit.ear-flick .rb-ear-right { animation: earFlick 0.3s ease 0.15s; }
+
+@keyframes rbIdle {
+  0%,100% { transform: translate(-50%,-50%) translateY(0) rotate(0deg); }
+  30% { transform: translate(-50%,-50%) translateY(-3px) rotate(1deg); }
+  60% { transform: translate(-50%,-50%) translateY(-1px) rotate(-1deg); }
+}
+@keyframes rbHop {
+  0%,100% { transform: translate(-50%,-50%) translateY(0) scale(1,1); }
+  50% { transform: translate(-50%,-50%) translateY(-6px) scale(0.95,1.05); }
+}
+@keyframes rbPace {
+  0%,100% { transform: translate(-50%,-50%) translateX(0); }
+  25% { transform: translate(-50%,-50%) translateX(8px); }
+  75% { transform: translate(-50%,-50%) translateX(-8px); }
+}
+@keyframes rbSpin {
+  0% { transform: translate(-50%,-50%) rotateY(0deg); }
+  100% { transform: translate(-50%,-50%) rotateY(360deg); }
+}
+@keyframes rbSpinFast {
+  0% { transform: translate(-50%,-50%) rotate(0deg) scale(1); }
+  50% { transform: translate(-50%,-50%) rotate(360deg) scale(1.15); }
+  100% { transform: translate(-50%,-50%) rotate(720deg) scale(1); }
+}
+@keyframes rbLie {
+  0% { transform: translate(-50%,-50%) rotate(0deg) scale(1,1); }
+  100% { transform: translate(-50%,-30%) rotate(75deg) scale(1.4,0.7); }
+}
+@keyframes rbLieReact {
+  0% { transform: translate(-50%,-50%) rotate(0deg) scale(1,1); }
+  100% { transform: translate(-50%,-30%) rotate(80deg) scale(1.3,0.65); }
+}
+@keyframes rbShake {
+  0%,100% { transform: translate(-50%,-50%) translateX(0); }
+  15% { transform: translate(-50%,-50%) translateX(3px) rotate(2deg); }
+  30% { transform: translate(-50%,-50%) translateX(-3px) rotate(-2deg); }
+  50% { transform: translate(-50%,-50%) translateX(3px) rotate(1deg); }
+  70% { transform: translate(-50%,-50%) translateX(-2px) rotate(-1deg); }
+}
+@keyframes rbJump {
+  0% { transform: translate(-50%,-50%) translateY(0) scale(1); }
+  35% { transform: translate(-50%,-50%) translateY(-22px) scale(1.2); }
+  100% { transform: translate(-50%,-50%) translateY(0) scale(1); }
+}
+@keyframes rbFlee {
+  0% { transform: translate(-50%,-50%) scale(0.8); opacity: 0.3; }
+  30% { transform: translate(-50%,-50%) scale(1.4); opacity: 1; }
+  100% { transform: translate(-50%,-50%) scale(1); opacity: 1; }
+}
+@keyframes earFlick {
+  0%,100% { transform: rotate(0deg); }
+  30% { transform: rotate(-15deg); }
+  60% { transform: rotate(8deg); }
+}
+
+/* =====================================================================
+   4.0 Effects — 屏幕震动
+   ===================================================================== */
+.screen-shake { animation: scrShake 0.4s ease-out; }
+@keyframes scrShake {
+  0%,100% { transform: translate(0); }
+  8% { transform: translate(-4px, 2px); }
+  16% { transform: translate(4px, -1px); }
+  24% { transform: translate(-3px, -3px); }
+  32% { transform: translate(3px, 1px); }
+  40% { transform: translate(-2px, -2px); }
+  50% { transform: translate(2px, 1px); }
+  60% { transform: translate(-1px, 2px); }
+  70% { transform: translate(1px, -1px); }
+  80% { transform: translate(-2px, -1px); }
+  90% { transform: translate(1px, 1px); }
+}
+
+/* =====================================================================
+   5.0 Overlays — 弹窗系统
+   ===================================================================== */
+.overlay {
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(30,28,26,0.55); backdrop-filter: blur(6px);
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none; transition: opacity 0.35s ease;
+}
+.overlay.active { opacity: 1; pointer-events: auto; }
+
+.overlay-card {
+  background: linear-gradient(180deg, #FBF8F2, #F0EBE0);
+  border: 1px solid rgba(201,169,110,0.3); border-radius: 16px;
+  padding: clamp(20px, 4vw, 36px) clamp(18px, 3vw, 32px);
+  text-align: center; max-width: min(88vw, 420px);
+  box-shadow: 0 12px 40px rgba(60,60,60,0.2);
+  animation: cardUp 0.45s ease; position: relative;
+}
+.overlay-card::before {
+  content: ''; position: absolute; top: 6px; left: 6px; right: 6px; bottom: 6px;
+  border: 1px solid rgba(201,169,110,0.12); border-radius: 12px; pointer-events: none;
+}
+@keyframes cardUp {
+  from { transform: translateY(40px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.overlay-card h2 {
+  font-size: clamp(20px, 3.5vw, 28px); color: var(--ink);
+  letter-spacing: 2px; margin-bottom: 12px;
+}
+.overlay-card .msg-text {
+  font-size: clamp(13px, 2vw, 17px); color: var(--ink-light);
+  line-height: 1.9; letter-spacing: 1px; white-space: pre-line;
+}
+.overlay-card .btn {
+  margin-top: 18px; padding: 10px 28px; border: 1px solid var(--cinnabar);
+  border-radius: 24px; background: linear-gradient(180deg, var(--cinnabar), #A83D3D);
+  color: #FFF; font-family: inherit; font-size: 15px;
+  letter-spacing: 2px; cursor: pointer; transition: all 0.2s;
+}
+.overlay-card .btn:hover { box-shadow: 0 4px 16px rgba(196,77,77,0.35); }
+.overlay-card .btn.alt {
+  background: linear-gradient(180deg, var(--celadon), #5F807B);
+  border-color: var(--celadon);
+}
+.overlay-card .btn.gold {
+  background: linear-gradient(180deg, var(--gold), #A88D52);
+  border-color: var(--gold);
+}
+
+/* 贺卡终极版 */
+.overlay.birthday-final .overlay-card {
+  background: linear-gradient(180deg, #FFF9F0, #FBF0E0, #F5E8D8);
+  border-color: var(--gold); max-width: min(92vw, 460px);
+}
+.msg-long {
+  font-size: clamp(12px, 1.6vw, 15px); line-height: 2.1;
+  color: var(--ink); letter-spacing: 1px; text-align: left; padding: 0 6px;
+}
+
+/* 问答选项 */
+.quiz-options { display: flex; flex-direction: column; gap: 10px; margin: 14px 0; }
+.quiz-opt {
+  padding: 10px 16px; border: 1px solid rgba(60,60,60,0.15); border-radius: 10px;
+  background: rgba(255,255,255,0.5); font-family: inherit;
+  font-size: clamp(12px, 1.5vw, 15px); cursor: pointer;
+  transition: all 0.2s; text-align: left; letter-spacing: 1px;
+}
+.quiz-opt:hover { border-color: var(--gold); background: rgba(201,169,110,0.08); }
+.quiz-opt.correct { border-color: #5F807B; background: rgba(122,154,149,0.15); color: #4A6A65; }
+.quiz-opt.wrong { border-color: var(--cinnabar); background: rgba(196,77,77,0.08); color: var(--cinnabar); }
+
+/* =====================================================================
+   6.0 Petal Canvas
+   ===================================================================== */
+#petalCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 200; }
+
+/* =====================================================================
+   7.0 Responsive
+   ===================================================================== */
+@media (max-width: 480px) {
+  .game-wrapper { width: 99vw; padding: 8px; border-radius: 10px; }
+  .stats-bar { grid-template-columns: repeat(2, 1fr); }
+  .power-bar { gap: 6px; }
+  .power-btn { padding: 5px 10px; font-size: 11px; }
+  .rabbit { width: 28px; height: 28px; }
+}
+@media (min-width: 768px) {
+  .cell:hover { box-shadow: 0 1px 0 0 rgba(0,0,0,0.04), 0 2px 0 0 rgba(0,0,0,0.06), 0 3px 0 0 rgba(0,0,0,0.05), 0 6px 16px rgba(0,0,0,0.12); }
+}
+</style>
+</head>
+<body>
+
+<!-- 花瓣画布 -->
+<canvas id="petalCanvas"></canvas>
+
+<!-- 隐藏SVG滤镜定义（被CSS url()引用） -->
+<svg style="position:absolute;width:0;height:0;" aria-hidden="true">
+  <defs>
+    <filter id="inkWash" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="3" result="noise"/>
+      <feColorMatrix type="saturate" values="0" in="noise" result="gray"/>
+      <feBlend in="SourceGraphic" in2="gray" mode="multiply" result="ink"/>
+    </filter>
+    <radialGradient id="jadeBody" cx="40%" cy="35%">
+      <stop offset="0%" stop-color="#D5E8D0"/>
+      <stop offset="40%" stop-color="#B7C9B1"/>
+      <stop offset="100%" stop-color="#8FA88D"/>
+    </radialGradient>
+    <radialGradient id="jadeEar" cx="50%" cy="80%">
+      <stop offset="0%" stop-color="#E8F0E5"/>
+      <stop offset="60%" stop-color="#C5D5C0"/>
+      <stop offset="100%" stop-color="#9BB598"/>
+    </radialGradient>
+  </defs>
+</svg>
+
+<!-- ===== 游戏主体 ===== -->
+<div class="game-wrapper" id="gameWrapper">
+  <div class="header">
+    <h1>赠陈·生辰消趣</h1>
+    <div class="subtitle" id="levelName">一局清欢 · 岁岁平安</div>
+  </div>
+
+  <div class="save-bar">
+    <button class="save-btn" id="btnContinue" style="display:none;">继续游戏</button>
+    <button class="save-btn danger" id="btnReset">重新从头开始</button>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-item"><div class="label">关卡</div><div class="value" id="sLevel">1/20</div></div>
+    <div class="stat-item"><div class="label">步数</div><div class="value" id="sMoves">30</div></div>
+    <div class="stat-item"><div class="label">目标</div><div class="value" id="sTarget">500</div></div>
+    <div class="stat-item"><div class="label">最高分</div><div class="value" id="sHigh">0</div></div>
+  </div>
+
+  <div class="power-bar">
+    <button class="power-btn" id="powHammer">
+      <svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 2l2 6-4 4 4 4-2 6h10l-2-6 4-4-4-4 2-6H6z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      玉锤 <span class="badge" id="badgeHammer">2</span>
+    </button>
+    <button class="power-btn" id="powWind">
+      <svg width="18" height="18" viewBox="0 0 24 24"><path d="M2 12h16M14 8l4 4-4 4M6 18c-2 0-4-1-4-3s2-3 4-3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      清风令 <span class="badge" id="badgeWind">2</span>
+    </button>
+  </div>
+
+  <div class="board-wrapper" id="boardWrapper">
+    <canvas id="fxCanvas"></canvas>
+    <div class="game-board" id="gameBoard"></div>
+    <div class="rabbit state-idle" id="rabbit" style="display:none;">
+      <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+        <g class="rb-body">
+          <ellipse cx="32" cy="38" rx="16" ry="18" fill="url(#jadeBody)" stroke="rgba(60,60,60,0.15)" stroke-width="0.8"/>
+          <ellipse cx="32" cy="42" rx="10" ry="8" fill="rgba(255,255,255,0.3)"/>
+        </g>
+        <g class="rb-ears">
+          <ellipse class="rb-ear-left" cx="24" cy="16" rx="5" ry="14" fill="url(#jadeEar)" stroke="rgba(60,60,60,0.12)" stroke-width="0.6" transform="rotate(-8,24,16)"/>
+          <ellipse class="rb-ear-right" cx="40" cy="15" rx="5" ry="14" fill="url(#jadeEar)" stroke="rgba(60,60,60,0.12)" stroke-width="0.6" transform="rotate(8,40,15)"/>
+        </g>
+        <g class="rb-face">
+          <circle cx="27" cy="34" r="2.5" fill="var(--ink)"/>
+          <circle cx="37" cy="34" r="2.5" fill="var(--ink)"/>
+          <circle cx="27.5" cy="33.5" r="0.8" fill="white"/>
+          <circle cx="37.5" cy="33.5" r="0.8" fill="white"/>
+          <ellipse cx="32" cy="39" rx="2" ry="1.5" fill="rgba(196,77,77,0.5)"/>
+          <path d="M28 41 Q32 43 36 41" fill="none" stroke="rgba(60,60,60,0.2)" stroke-width="0.5"/>
+        </g>
+        <g class="rb-tail">
+          <circle cx="32" cy="56" r="7" fill="rgba(255,255,255,0.6)"/>
+          <circle cx="32" cy="55" r="4" fill="rgba(255,255,255,0.4)"/>
+        </g>
+        <g class="rb-paws">
+          <ellipse cx="22" cy="52" rx="5" ry="3" fill="url(#jadeBody)"/>
+          <ellipse cx="42" cy="52" rx="5" ry="3" fill="url(#jadeBody)"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 弹窗遮罩 ===== -->
+<div class="overlay" id="overlayMsg">
+  <div class="overlay-card">
+    <h2 id="msgTitle"></h2>
+    <p class="msg-text" id="msgText"></p>
+    <button class="btn" id="btnMsgNext">继续前行</button>
+  </div>
+</div>
+
+<div class="overlay" id="overlayFail">
+  <div class="overlay-card">
+    <h2>步数已尽</h2>
+    <p class="msg-text">山重水复，再试一局如何？</p>
+    <button class="btn alt" id="btnFailRetry">重新挑战</button>
+  </div>
+</div>
+
+<div class="overlay birthday-final" id="overlayBirthday">
+  <div class="overlay-card">
+    <h2 style="color:var(--cinnabar);">生辰欢喜 · 岁岁无忧</h2>
+    <div class="msg-long" id="birthdayMsg"></div>
+    <div id="quizSection"></div>
+    <button class="btn gold" id="btnReplay">再品一局</button>
+  </div>
+</div>
+<script>
+/* =====================================================================
+   赠陈·生辰消趣 — 国风三消小游戏
+   核心JS引擎 | [CUSTOM] 标记处可自定义修改
+   ===================================================================== */
+
+// ==================== 1. 设计令牌与常量 ====================
+const SAVE_KEY = 'chen_birthday_game_v2';
+const TOTAL_LEVELS = 20;
+
+// 障碍物类型
+const OBS_NONE = 0, OBS_VINE = 1, OBS_ROCK = 2, OBS_UMBRE = 3;
+const OBS_CLASS = { 1:'obs-vine', 2:'obs-rock', 3:'obs-umbrella' };
+const OBS_SVG = {
+  1: '<svg viewBox="0 0 40 40"><path d="M8 36 Q12 20 6 8 Q20 12 28 6 Q32 20 36 34 Q22 28 8 36Z" fill="none" stroke="#6B8B5A" stroke-width="2" opacity="0.7"/><path d="M20 30 Q16 18 22 10" fill="none" stroke="#8BAB7A" stroke-width="1.5" opacity="0.5"/></svg>',
+  2: '<svg viewBox="0 0 40 40"><path d="M8 30 L14 12 L28 8 L34 26 L22 34Z" fill="none" stroke="#7A7068" stroke-width="2" opacity="0.7"/><path d="M12 28 L18 16 L26 14" fill="none" stroke="#8A8078" stroke-width="1.2" opacity="0.4"/></svg>',
+  3: '<svg viewBox="0 0 40 40"><path d="M20 6 Q10 20 10 30 Q10 36 20 36 Q30 36 30 30 Q30 20 20 6Z" fill="none" stroke="#B08A70" stroke-width="1.8" opacity="0.7"/><line x1="20" y1="6" x2="20" y2="14" stroke="#B08A70" stroke-width="1.2" opacity="0.5"/><path d="M6 30 Q20 28 34 30" fill="none" stroke="#C0A080" stroke-width="1" opacity="0.4"/></svg>'
+};
+
+// ==================== 2. 主题系统（20套国风主题自动生成） ====================
+// 5类别 × 4轮换 = 20关唯一主题
+// CUSTOM: 修改 THEME_CATEGORIES 调整主题名称和配色
+
+const THEME_CATEGORIES = [
+  // 季节类
+  { cat:'season', names:['春山初醒','夏荷听雨','秋月团圆','冬雪寻诗'],
+    baseColors:[
+      {p:'#D4956B',s:'#A3C4A3',a:'#E8B4B4',bg:'#F5F3EE'},
+      {p:'#C07070',s:'#8BA88D',a:'#E8C8C0',bg:'#F5F2F0'},
+      {p:'#C98850',s:'#B8A070',a:'#E8D0A0',bg:'#F5F2EC'},
+      {p:'#8899AA',s:'#909898',a:'#C0C8D8',bg:'#F2F3F5'}
+    ],
+    decor:['flowerBranch','lotusPond','moonGate','snowScene'] },
+
+  // 山水类
+  { cat:'landscape', names:['水墨江南','竹林清风','云海苍茫','山河远阔'],
+    baseColors:[
+      {p:'#7A8A80',s:'#8A9488',a:'#B0B8A8',bg:'#F4F3EE'},
+      {p:'#6A9070',s:'#8AB090',a:'#A8C8A0',bg:'#F4F5F0'},
+      {p:'#889098',s:'#A0A8B0',a:'#C0C8D0',bg:'#F3F4F6'},
+      {p:'#708090',s:'#889098',a:'#A8B0B8',bg:'#F2F3F5'}
+    ],
+    decor:['bridgeScene','bambooGrove','cloudSea','cliffEdge'] },
+
+  // 器物类
+  { cat:'artifact', names:['青瓷雅韵','折扇生风','宫灯映彩','篆刻金石'],
+    baseColors:[
+      {p:'#8AABA0',s:'#A0C0B8',a:'#C0D8D0',bg:'#F4F5F2'},
+      {p:'#B89860',s:'#C8B888',a:'#D8C8A0',bg:'#F5F3EC'},
+      {p:'#C05040',s:'#D08060',a:'#E0A080',bg:'#F5F2F0'},
+      {p:'#886050',s:'#A08060',a:'#B89870',bg:'#F5F3F0'}
+    ],
+    decor:['porcelainDisplay','fanWall','lanternRow','sealTable'] },
+
+  // 花木类
+  { cat:'flower', names:['寒梅傲雪','幽兰空谷','墨竹风骨','秋菊傲霜'],
+    baseColors:[
+      {p:'#D08080',s:'#A09088',a:'#E8C0C0',bg:'#F6F4F2'},
+      {p:'#889870',s:'#A0B088',a:'#C0D0A8',bg:'#F4F5F0'},
+      {p:'#5A7A50',s:'#7A9A70',a:'#A0B898',bg:'#F4F5F0'},
+      {p:'#C89050',s:'#B8A870',a:'#E0C890',bg:'#F5F4EE'}
+    ],
+    decor:['plumBranch','orchidCliff','bambooForest','chrysanthemumGarden'] },
+
+  // 生辰类
+  { cat:'birthday', names:['如意呈祥','福寿双全','金玉满堂','生辰永庆'],
+    baseColors:[
+      {p:'#C08060',s:'#D0A880',a:'#E0C8A0',bg:'#F6F3EE'},
+      {p:'#C04040',s:'#D08060',a:'#E0A080',bg:'#F6F2F0'},
+      {p:'#C89840',s:'#D8B860',a:'#E8D080',bg:'#F6F4EE'},
+      {p:'#C04040',s:'#D08050',a:'#E0B860',bg:'#F6F3F0'}
+    ],
+    decor:['ruyiCorner','longevityWall','goldFishPond','birthdayHall'] }
+];
+
+function getTheme(levelIndex) {
+  const catIdx = levelIndex % 5;
+  const cycle = Math.floor(levelIndex / 5);
+  const cat = THEME_CATEGORIES[catIdx];
+  const col = cat.baseColors[cycle];
+  return {
+    name: cat.names[cycle],
+    category: cat.cat,
+    palette: col,
+    decor: cat.decor[cycle],
+    particle: {
+      inkColor: col.p, ringColor: col.a,
+      trailColor: col.s, petalColors: [col.a, col.s]
+    }
+  };
+}
+
+// ==================== 3. SVG图案生成器 ====================
+// 每种图案为一个返回SVG字符串的函数，参数化配色
+// CUSTOM: 修改 SVG 路径数据改变图案形状，修改颜色参数改变配色
+
+const SVG_PATTERNS = {
+  // --- 花卉类 ---
+  blossom5: (c1, c2) => `<svg viewBox="0 0 48 48"><defs><radialGradient id="g"><stop offset="0%" stop-color="${c2}"/><stop offset="100%" stop-color="${c1}"/></radialGradient></defs><circle cx="24" cy="22" r="4" fill="url(#g)" opacity="0.85"/><circle cx="18.5" cy="16.5" r="5.5" fill="url(#g)" opacity="0.7"/><circle cx="29.5" cy="16.5" r="5.5" fill="url(#g)" opacity="0.7"/><circle cx="16" cy="26" r="5" fill="url(#g)" opacity="0.6"/><circle cx="32" cy="26" r="5" fill="url(#g)" opacity="0.6"/><circle cx="24" cy="22" r="2" fill="${c2}" opacity="0.9"/></svg>`,
+  lotus: (c1, c2) => `<svg viewBox="0 0 48 48"><defs><radialGradient id="g"><stop offset="0%" stop-color="${c2}"/><stop offset="100%" stop-color="${c1}"/></radialGradient></defs><ellipse cx="24" cy="22" rx="6" ry="10" fill="url(#g)" opacity="0.5"/><path d="M24 8 Q18 22 24 30 Q30 22 24 8Z" fill="url(#g)" opacity="0.8"/><path d="M24 10 Q20 24 24 32" fill="none" stroke="${c1}" stroke-width="0.8" opacity="0.5"/><circle cx="24" cy="20" r="2.5" fill="${c2}"/></svg>`,
+  chrysanthemum: (c1, c2) => `<svg viewBox="0 0 48 48"><defs><radialGradient id="g"><stop offset="0%" stop-color="${c2}"/><stop offset="100%" stop-color="${c1}"/></radialGradient></defs><circle cx="24" cy="24" r="3" fill="url(#g)"/><g opacity="0.75">${Array.from({length:12},(_,i)=>{const a=i*30*Math.PI/180;const cx=24+Math.cos(a)*8;const cy=24+Math.sin(a)*8;return`<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="3" ry="5.5" fill="url(#g)" transform="rotate(${i*30} ${cx.toFixed(1)} ${cy.toFixed(1)})"/>`}).join('')}</g><circle cx="24" cy="24" r="2" fill="${c2}"/></svg>`,
+  plumBlossom: (c1, c2) => `<svg viewBox="0 0 48 48"><defs><radialGradient id="g"><stop offset="0%" stop-color="${c2}"/><stop offset="100%" stop-color="${c1}"/></radialGradient></defs><circle cx="24" cy="24" r="2.5" fill="url(#g)"/><g opacity="0.8">${[0,72,144,216,288].map(a=>{const r=a*Math.PI/180;return`<circle cx="${(24+Math.cos(r)*7).toFixed(1)}" cy="${(24+Math.sin(r)*7).toFixed(1)}" r="4.5" fill="url(#g)"/>`}).join('')}</g></svg>`,
+  orchid: (c1, c2) => `<svg viewBox="0 0 48 48"><defs><radialGradient id="g"><stop offset="0%" stop-color="${c2}"/><stop offset="100%" stop-color="${c1}"/></radialGradient></defs><path d="M18 34 Q24 18 30 14" fill="none" stroke="${c1}" stroke-width="1.8" opacity="0.8"/><ellipse cx="24" cy="20" rx="5" ry="8" fill="url(#g)" opacity="0.6" transform="rotate(-15,24,20)"/><ellipse cx="24" cy="20" rx="4" ry="6" fill="url(#g)" opacity="0.5" transform="rotate(15,24,20)"/><circle cx="24" cy="19" r="2" fill="${c2}" opacity="0.9"/></svg>`,
+
+  // --- 叶片/植物类 ---
+  leafWillow: (c1, c2) => `<svg viewBox="0 0 48 48"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${c2}"/><stop offset="100%" stop-color="${c1}"/></linearGradient></defs><path d="M28 6 Q24 28 30 42" fill="none" stroke="${c1}" stroke-width="1.2" opacity="0.6"/><path d="M28 10 Q20 22 26 36" fill="none" stroke="${c1}" stroke-width="0.8" opacity="0.4"/>${[0,8,16,24,32].map(y=>`<ellipse cx="${26+Math.random()*4}" cy="${10+y}" rx="3" ry="8" fill="url(#g)" opacity="0.5" transform="rotate(${(Math.random()-0.5)*30} ${26} ${10+y})"/>`).join('')}</svg>`,
+  leafMaple: (c1, c2) => `<svg viewBox="0 0 48 48"><defs><radialGradient id="g"><stop offset="0%" stop-color="${c2}"/><stop offset="100%" stop-color="${c1}"/></radialGradient></defs><path d="M24 8 L28 18 L38 16 L32 24 L42 28 L32 30 L34 40 L24 32 L14 40 L16 30 L6 28 L16 24 L10 16 L20 18Z" fill="url(#g)" opacity="0.8"/><line x1="24" y1="24" x2="24" y2="44" stroke="${c1}" stroke-width="1.2" opacity="0.5"/></svg>`,
+  bamboo: (c1, c2) => `<svg viewBox="0 0 48 48"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="${c1}"/><stop offset="50%" stop-color="${c2}"/><stop offset="100%" stop-color="${c1}"/></linearGradient></defs><rect x="20" y="4" width="6" height="40" rx="1" fill="url(#g)" opacity="0.8"/><line x1="18" y1="12" x2="28" y2="12" stroke="${c1}" stroke-width="1"/><line x1="18" y1="24" x2="28" y2="24" stroke="${c1}" stroke-width="1"/><line x1="18" y1="36" x2="28" y2="36" stroke="${c1}" stroke-width="1"/><path d="M26 8 Q34 10 32 6" fill="none" stroke="${c1}" stroke-width="1.2" opacity="0.7"/><path d="M26 22 Q34 24 32 20" fill="none" stroke="${c1}" stroke-width="1.2" opacity="0.7"/></svg>`,
+  pine: (c1, c2) => `<svg viewBox="0 0 48 48"><defs><radialGradient id="g"><stop offset="0%" stop-color="${c2}"/><stop offset="100%" stop-color="${c1}"/></radialGradient></defs><rect x="22" y="28" width="4" height="16" fill="${c1}" opacity="0.7"/><path d="M10 28 L24 6 L38 28Z" fill="url(#g)" opacity="0.7"/><path d="M14 18 L24 2 L34 18Z" fill="url(#g)" opacity="0.5"/></svg>`,
+
+  // --- 动物/昆虫 ---
+  birdSwallow: (c1, c2) => `<svg viewBox="0 0 48 48"><path d="M6 28 Q20 14 24 28 Q28 14 42 28 Q30 22 24 30 Q18 22 6 28Z" fill="${c1}" opacity="0.8"/><circle cx="24" cy="26" r="1.5" fill="${c2}"/><path d="M18 20 L14 12 L20 18Z" fill="${c1}" opacity="0.6"/></svg>`,
+  crane: (c1, c2) => `<svg viewBox="0 0 48 48"><path d="M16 34 Q10 24 14 12 Q20 20 24 14 Q24 26 32 30" fill="none" stroke="${c1}" stroke-width="2" opacity="0.8"/><circle cx="13" cy="12" r="2.5" fill="${c1}" opacity="0.8"/><path d="M6 10 Q12 14 12 18" fill="none" stroke="${c1}" stroke-width="1.5" opacity="0.6"/><line x1="36" y1="34" x2="44" y2="40" stroke="${c1}" stroke-width="1.2" opacity="0.4"/></svg>`,
+  butterfly: (c1, c2) => `<svg viewBox="0 0 48 48"><ellipse cx="20" cy="22" rx="10" ry="7" fill="${c1}" opacity="0.6" transform="rotate(-20,20,22)"/><ellipse cx="28" cy="22" rx="10" ry="7" fill="${c1}" opacity="0.6" transform="rotate(20,28,22)"/><ellipse cx="20" cy="30" rx="6" ry="5" fill="${c2}" opacity="0.5" transform="rotate(-10,20,30)"/><ellipse cx="28" cy="30" rx="6" ry="5" fill="${c2}" opacity="0.5" transform="rotate(10,28,30)"/><rect x="22" y="16" width="4" height="20" rx="2" fill="${c1}" opacity="0.7"/></svg>`,
+  dragonfly: (c1, c2) => `<svg viewBox="0 0 48 48"><line x1="8" y1="28" x2="42" y2="22" stroke="${c1}" stroke-width="2" opacity="0.8"/><ellipse cx="24" cy="19" rx="4" ry="10" fill="${c1}" opacity="0.3" transform="rotate(-15,24,19)"/><ellipse cx="24" cy="31" rx="4" ry="10" fill="${c2}" opacity="0.3" transform="rotate(15,24,31)"/><circle cx="40" cy="22" r="3" fill="${c1}" opacity="0.8"/></svg>`,
+  fishKoi: (c1, c2) => `<svg viewBox="0 0 48 48"><ellipse cx="22" cy="24" rx="14" ry="9" fill="${c1}" opacity="0.7"/><path d="M8 24 L0 18 L0 30Z" fill="${c1}" opacity="0.9"/><ellipse cx="38" cy="20" rx="6" ry="5" fill="${c1}" opacity="0.5"/><circle cx="28" cy="22" r="2" fill="${c2}"/><path d="M24 30 Q28 34 32 30" fill="none" stroke="${c2}" stroke-width="1" opacity="0.5"/></svg>`,
+  rabbit: (c1, c2) => `<svg viewBox="0 0 48 48"><ellipse cx="24" cy="28" rx="12" ry="14" fill="${c1}" opacity="0.7"/><ellipse cx="18" cy="14" rx="4" ry="11" fill="${c1}" opacity="0.8"/><ellipse cx="30" cy="13" rx="4" ry="11" fill="${c1}" opacity="0.8"/><circle cx="20" cy="26" r="2" fill="${c2}"/><circle cx="28" cy="26" r="2" fill="${c2}"/><circle cx="24" cy="42" r="5" fill="${c2}" opacity="0.5"/></svg>`,
+
+  // --- 山水景观 ---
+  mountain: (c1, c2) => `<svg viewBox="0 0 48 48"><path d="M2 40 L14 12 L24 28 L32 8 L46 40Z" fill="${c1}" opacity="0.6"/><path d="M8 40 L24 18 L34 32 L40 16 L46 40Z" fill="${c2}" opacity="0.4"/><path d="M0 40 L48 40" stroke="${c1}" stroke-width="1.5" opacity="0.8"/></svg>`,
+  waterWave: (c1, c2) => `<svg viewBox="0 0 48 48"><path d="M2 28 Q10 20 18 28 Q26 36 34 28 Q42 20 46 28" fill="none" stroke="${c1}" stroke-width="1.8" opacity="0.7"/><path d="M2 34 Q10 26 18 34 Q26 42 34 34 Q42 26 46 34" fill="none" stroke="${c2}" stroke-width="1.5" opacity="0.5"/><path d="M2 22 Q10 14 18 22 Q26 30 34 22 Q42 14 46 22" fill="none" stroke="${c1}" stroke-width="1" opacity="0.3"/></svg>`,
+  cloud: (c1, c2) => `<svg viewBox="0 0 48 48"><circle cx="16" cy="22" r="8" fill="${c1}" opacity="0.5"/><circle cx="26" cy="18" r="10" fill="${c1}" opacity="0.5"/><circle cx="34" cy="22" r="7" fill="${c1}" opacity="0.5"/><rect x="12" y="22" width="26" height="6" rx="3" fill="${c1}" opacity="0.5"/><circle cx="28" cy="22" r="2" fill="${c2}" opacity="0.3"/></svg>`,
+  boat: (c1, c2) => `<svg viewBox="0 0 48 48"><path d="M8 30 Q24 16 40 30" fill="none" stroke="${c1}" stroke-width="1.5" opacity="0.8"/><path d="M14 28 L18 16 L22 28" fill="none" stroke="${c1}" stroke-width="1.2" opacity="0.7"/><path d="M4 30 Q24 20 44 30" fill="none" stroke="${c2}" stroke-width="0.8" opacity="0.3"/></svg>`,
+
+  // --- 器物 ---
+  fan: (c1, c2) => `<svg viewBox="0 0 48 48"><path d="M10 38 L24 6 L38 38 Q24 30 10 38Z" fill="${c1}" opacity="0.6"/><path d="M16 30 L24 12 L32 30" fill="none" stroke="${c2}" stroke-width="1" opacity="0.5"/><line x1="24" y1="6" x2="24" y2="38" stroke="${c1}" stroke-width="1.5" opacity="0.8"/></svg>`,
+  lantern: (c1, c2) => `<svg viewBox="0 0 48 48"><rect x="16" y="16" width="16" height="22" rx="10" fill="${c1}" opacity="0.6"/><rect x="18" y="18" width="12" height="18" rx="8" fill="${c2}" opacity="0.4"/><line x1="24" y1="6" x2="24" y2="16" stroke="${c1}" stroke-width="1.5"/><line x1="24" y1="38" x2="24" y2="44" stroke="${c1}" stroke-width="1.5"/><circle cx="24" cy="26" r="2" fill="${c1}" opacity="0.8"/></svg>`,
+  teacup: (c1, c2) => `<svg viewBox="0 0 48 48"><path d="M14 16 Q14 36 24 36 Q34 36 34 16Z" fill="${c1}" opacity="0.6"/><ellipse cx="24" cy="16" rx="12" ry="4" fill="${c2}" opacity="0.5"/><ellipse cx="24" cy="16" rx="10" ry="2.5" fill="${c2}" opacity="0.3"/><path d="M32 22 Q40 20 38 28 Q36 32 32 30" fill="none" stroke="${c1}" stroke-width="1.5" opacity="0.6"/><rect x="16" y="36" width="16" height="3" rx="1.5" fill="${c1}" opacity="0.5"/></svg>`,
+  seal: (c1, c2) => `<svg viewBox="0 0 48 48"><rect x="8" y="8" width="32" height="32" rx="4" fill="${c1}" opacity="0.5"/><rect x="12" y="12" width="24" height="24" rx="2" fill="none" stroke="${c2}" stroke-width="1.5" opacity="0.7"/><circle cx="24" cy="24" r="8" fill="${c1}" opacity="0.6"/><circle cx="24" cy="24" r="4" fill="${c2}" opacity="0.5"/></svg>`,
+
+  // --- 生辰吉祥 ---
+  ruyi: (c1, c2) => `<svg viewBox="0 0 48 48"><path d="M24 6 Q34 10 36 16 Q38 22 30 24 L30 36 Q30 40 24 40 Q18 40 18 36 L18 24 Q10 22 12 16 Q14 10 24 6Z" fill="${c1}" opacity="0.6"/><circle cx="24" cy="16" r="3" fill="${c2}" opacity="0.7"/></svg>`,
+  peach: (c1, c2) => `<svg viewBox="0 0 48 48"><path d="M24 6 Q14 16 14 28 Q14 38 24 42 Q34 38 34 28 Q34 16 24 6Z" fill="${c1}" opacity="0.7"/><path d="M24 6 Q26 14 28 16" fill="none" stroke="${c1}" stroke-width="1.2" opacity="0.6"/><path d="M22 26 Q24 30 26 26" fill="none" stroke="${c2}" stroke-width="1" opacity="0.5"/></svg>`,
+  gourd: (c1, c2) => `<svg viewBox="0 0 48 48"><circle cx="24" cy="14" r="12" fill="${c1}" opacity="0.6"/><circle cx="24" cy="34" r="8" fill="${c1}" opacity="0.6"/><rect x="20" y="20" width="8" height="6" fill="${c1}" opacity="0.5"/><path d="M20 8 Q24 4 28 8" fill="none" stroke="${c2}" stroke-width="1.5" opacity="0.7"/></svg>`,
+  coin: (c1, c2) => `<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="16" fill="${c1}" opacity="0.6"/><circle cx="24" cy="24" r="12" fill="none" stroke="${c2}" stroke-width="1.5" opacity="0.6"/><rect x="20" y="16" width="8" height="16" rx="2" fill="${c2}" opacity="0.5"/><rect x="16" y="20" width="16" height="8" rx="2" fill="${c2}" opacity="0.5"/></svg>`,
+
+  // --- 其他 ---
+  snowflake: (c1, c2) => `<svg viewBox="0 0 48 48"><line x1="24" y1="4" x2="24" y2="44" stroke="${c1}" stroke-width="1.5" opacity="0.7"/><line x1="4" y1="24" x2="44" y2="24" stroke="${c1}" stroke-width="1.5" opacity="0.7"/><line x1="10" y1="10" x2="38" y2="38" stroke="${c1}" stroke-width="1" opacity="0.5"/><line x1="38" y1="10" x2="10" y2="38" stroke="${c1}" stroke-width="1" opacity="0.5"/><circle cx="24" cy="24" r="3" fill="${c2}" opacity="0.6"/></svg>`,
+  moon: (c1, c2) => `<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="16" fill="${c2}" opacity="0.5"/><circle cx="28" cy="20" r="13" fill="${c1}" opacity="0.7"/><circle cx="22" cy="30" r="4" fill="${c2}" opacity="0.3"/><circle cx="30" cy="16" r="2" fill="${c2}" opacity="0.2"/></svg>`,
+  batSymbol: (c1, c2) => `<svg viewBox="0 0 48 48"><path d="M24 26 Q14 18 8 22 Q4 18 10 14 Q12 20 20 14 Q16 4 24 8 Q32 4 28 14 Q36 20 38 14 Q44 18 40 22 Q34 18 24 26Z" fill="${c1}" opacity="0.7"/><circle cx="24" cy="24" r="1.5" fill="${c2}"/></svg>`,
+};
+
+// 每关4种图案的分配表（基于类别+轮次索引）
+// 返回4个SVG生成函数调用
+function getThemePatterns(theme) {
+  const { category } = theme;
+  const { p, s } = theme.palette;
+  const a = theme.palette.a;
+  // 根据类别选择4种图案
+  const patternSets = {
+    season: [
+      () => SVG_PATTERNS.blossom5(p, a),
+      () => SVG_PATTERNS.leafWillow(s, a),
+      () => SVG_PATTERNS.birdSwallow(p, a),
+      () => SVG_PATTERNS.butterfly(p, s)
+    ],
+    landscape: [
+      () => SVG_PATTERNS.mountain(p, s),
+      () => SVG_PATTERNS.waterWave(p, a),
+      () => SVG_PATTERNS.boat(p, s),
+      () => SVG_PATTERNS.cloud(s, a)
+    ],
+    artifact: [
+      () => SVG_PATTERNS.fan(p, s),
+      () => SVG_PATTERNS.lantern(p, a),
+      () => SVG_PATTERNS.teacup(p, s),
+      () => SVG_PATTERNS.seal(p, a)
+    ],
+    flower: [
+      () => SVG_PATTERNS.plumBlossom(p, a),
+      () => SVG_PATTERNS.orchid(p, s),
+      () => SVG_PATTERNS.bamboo(p, a),
+      () => SVG_PATTERNS.chrysanthemum(p, a)
+    ],
+    birthday: [
+      () => SVG_PATTERNS.ruyi(p, a),
+      () => SVG_PATTERNS.peach(p, a),
+      () => SVG_PATTERNS.gourd(p, s),
+      () => SVG_PATTERNS.coin(p, a)
+    ]
+  };
+  return (patternSets[category] || patternSets.flower).map(fn => fn());
+}
+
+// ==================== 4. 关卡自动生成器 ====================
+// 纯函数，根据关卡索引(0-19)计算所有关卡参数
+// CUSTOM: 修改 difficultyCurve 调整难度曲线
+function generateLevelConfig(index) {
+  const tier = Math.floor(index / 5);      // 0-3: 难度大段
+  const phase = index % 5;                 // 0-4: 段内渐进
+
+  // 棋盘尺寸：6x6 起步，每段+1，最大 10x10
+  const size = Math.min(10, 6 + tier);
+  const rows = size, cols = size;
+
+  // 步数：初期充裕，后期收紧
+  const cellCount = rows * cols;
+  const moveRatio = 0.82 - index * 0.018;
+  const moves = Math.max(18, Math.round(cellCount * moveRatio));
+
+  // 目标分数
+  const targetScore = Math.round(cellCount * 10 * (1 + index * 0.14));
+
+  // 图案种类：随关卡增加
+  const numTypes = Math.min(7, 4 + Math.floor(index / 4));
+
+  // 障碍物
+  let obstacleCount = 0;
+  if (index >= 5 && index < 12) {
+    obstacleCount = 2 + (index - 4); // 7 at L6, up to 9 at L11
+  } else if (index >= 12) {
+    obstacleCount = Math.max(2, 14 - (index - 11)); // declining
+  }
+
+  // 多层方块（13关+）
+  const layerProb = index >= 12 ? 0.10 + (index - 12) * 0.055 : 0;
+
+  // 传送带（13关+）
+  const conveyorCount = index >= 12
+    ? Math.min(3, 1 + Math.floor((index - 12) / 3)) : 0;
+  const conveyorInterval = Math.max(2, 5 - Math.floor((index - 12) / 3));
+
+  // 兔子速度
+  const rabbitSpeed = Math.max(600, 3000 - index * 125);
+
+  return {
+    rows, cols, moves, targetScore, numTypes,
+    obstacleCount, layerProb, conveyorCount, conveyorInterval,
+    rabbitSpeed, tier, phase
+  };
+}
+
+// ==================== 5. 音效引擎 (Web Audio API) ====================
+const Sound = (() => {
+  let ctx = null;
+  function c() {
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+  function t(freq, dur, type='sine', vol=0.06) {
+    try {
+      const ac = c();
+      const o = ac.createOscillator();
+      const g = ac.createGain();
+      o.type = type; o.frequency.value = freq;
+      g.gain.setValueAtTime(vol, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + dur);
+      o.connect(g); g.connect(ac.destination);
+      o.start(ac.currentTime); o.stop(ac.currentTime + dur);
+    } catch(_) {}
+  }
+  return {
+    select()   { t(880, 0.06); },
+    swap()     { t(440, 0.08); },
+    match3()   { t(523, 0.12); setTimeout(()=>t(659,0.12),60); },
+    match4()   { t(587, 0.1); setTimeout(()=>t(698,0.1),50); setTimeout(()=>t(880,0.12),100); },
+    match5()   { [523,659,784,1047].forEach((f,i)=>setTimeout(()=>t(f,0.15,'sine',0.07),i*70)); },
+    combo(n)   { t(660+Math.min(n,5)*40, 0.18, 'sine', 0.07); },
+    invalid()  { t(180, 0.18, 'triangle', 0.04); },
+    hammer()   { t(100, 0.3, 'square', 0.05); setTimeout(()=>t(150,0.25,'square',0.04),100); },
+    wind()     { t(280, 0.4, 'sine', 0.04); setTimeout(()=>t(400,0.35,'sine',0.04),130); },
+    rabbit()   { t(1200, 0.08, 'sine', 0.04); },
+    conveyor() { t(200, 0.15, 'triangle', 0.04); setTimeout(()=>t(250,0.15,'triangle',0.04),120); },
+    levelUp()  { [523,659,784,1047].forEach((f,i)=>setTimeout(()=>t(f,0.22,'sine',0.07),i*90)); },
+    fail()     { [330,260,200].forEach((f,i)=>setTimeout(()=>t(f,0.28,'triangle',0.06),i*140)); },
+    message()  { [587,698,880].forEach((f,i)=>setTimeout(()=>t(f,0.3,'sine',0.06),i*110)); },
+    quizCorrect(){ [523,659,784,1047,1318].forEach((f,i)=>setTimeout(()=>t(f,0.2,'sine',0.07),i*100)); },
+    quizWrong() { [300,250,200].forEach((f,i)=>setTimeout(()=>t(f,0.25,'triangle',0.06),i*120)); },
+  };
+})();
+
+// ==================== 6. 游戏状态 ====================
+let G = {
+  levelIndex: 0,
+  levelConfig: null,
+  theme: null,
+  cachedSVGs: [],         // 4个预生成的SVG字符串
+  board: null,            // board[r][c] = typeId (1..numTypes, 0=empty)
+  obstacles: null,        // obstacles[r][c] = OBS_*
+  layers: null,           // layers[r][c] = layer count (0=removed, 1=single, 2=double)
+  rows: 0, cols: 0,
+  movesLeft: 0,
+  targetScore: 0,
+  score: 0,
+  selected: null,         // {r,c} | null
+  conveyors: [],          // [{orientation:'row'|'col', index, direction:1|-1}]
+  movesSinceConveyor: 0,
+  isProcessing: false,
+  items: { hammer: 2, wind: 2 },
+  rabbitAI: null,
+  chainCount: 0,
+};
+
+// ==================== 7. 棋盘逻辑 ====================
+function shuffleArray(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+/** 生成无初始三消的棋盘 */
+function generateBoard(rows, cols, numTypes, obstacleCount, layerProb) {
+  const board = Array.from({length: rows}, () => new Array(cols).fill(0));
+  const obstacles = Array.from({length: rows}, () => new Array(cols).fill(0));
+  const layers = Array.from({length: rows}, () => new Array(cols).fill(0));
+
+  // 放置障碍物（均匀分布，避开四角2格范围）
+  const allPos = [];
+  for (let r = 0; r < rows; r++)
+    for (let c = 0; c < cols; c++)
+      if (r > 1 || c > 1 || r < rows-2 || c < cols-2) // 避免卡角
+        allPos.push([r, c]);
+  shuffleArray(allPos);
+
+  // 障碍物需保证间距≥2
+  const placedObs = [];
+  const obsTypes = [OBS_VINE, OBS_ROCK, OBS_UMBRE];
+  for (const [r, c] of allPos) {
+    if (placedObs.length >= obstacleCount) break;
+    const tooClose = placedObs.some(([pr, pc]) =>
+      Math.abs(pr - r) + Math.abs(pc - c) < 2);
+    if (!tooClose) {
+      obstacles[r][c] = obsTypes[placedObs.length % 3];
+      placedObs.push([r, c]);
+    }
+  }
+
+  // 填充方块（避开障碍物，逐行确保无三消）
+  const types = Array.from({length: numTypes}, (_, i) => i + 1);
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      if (obstacles[r][c] !== OBS_NONE) continue;
+      const forbidden = new Set();
+      if (c >= 2 && board[r][c-1] === board[r][c-2] && board[r][c-1] !== 0)
+        forbidden.add(board[r][c-1]);
+      if (r >= 2 && board[r-1][c] === board[r-2][c] && board[r-1][c] !== 0)
+        forbidden.add(board[r-1][c]);
+      const available = types.filter(t => !forbidden.has(t));
+      board[r][c] = available[Math.floor(Math.random() * available.length)] || 1;
+    }
+  }
+
+  // 多层方块
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      if (obstacles[r][c] === OBS_NONE && board[r][c] !== 0) {
+        layers[r][c] = Math.random() < layerProb ? 2 : 1;
+      }
+    }
+  }
+
+  // 清除可能的初始匹配
+  const initM = findAllMatches(board, rows, cols);
+  if (initM.size > 0) {
+    clearMatchesInPlace(board, layers, obstacles, rows, cols, initM);
+    fillEmptyCells(board, layers, obstacles, rows, cols, numTypes);
+  }
+
+  return { board, obstacles, layers };
+}
+
+function clearMatchesInPlace(board, layers, obstacles, rows, cols, matchedSet) {
+  for (const key of matchedSet) {
+    const [r, c] = key.split(',').map(Number);
+    if (layers[r][c] > 1) { layers[r][c]--; }
+    else { board[r][c] = 0; layers[r][c] = 0; }
+  }
+  dropGravitySimple(board, layers, obstacles, rows, cols);
+}
+
+function dropGravitySimple(board, layers, obstacles, rows, cols) {
+  for (let c = 0; c < cols; c++) {
+    const col = [], lays = [];
+    for (let r = rows - 1; r >= 0; r--) {
+      if (obstacles[r][c] === OBS_NONE && board[r][c] !== 0) {
+        col.push(board[r][c]); lays.push(layers[r][c]);
+      }
+    }
+    let idx = 0;
+    for (let r = rows - 1; r >= 0; r--) {
+      if (obstacles[r][c] !== OBS_NONE) continue;
+      if (idx < col.length) { board[r][c] = col[idx]; layers[r][c] = lays[idx]; idx++; }
+      else { board[r][c] = 0; layers[r][c] = 0; }
+    }
+  }
+}
+
+function fillEmptyCells(board, layers, obstacles, rows, cols, numTypes) {
+  const types = Array.from({length: numTypes}, (_, i) => i + 1);
+  for (let r = 0; r < rows; r++)
+    for (let c = 0; c < cols; c++)
+      if (obstacles[r][c] === OBS_NONE && board[r][c] === 0) {
+        board[r][c] = types[Math.floor(Math.random() * types.length)];
+        layers[r][c] = 1;
+      }
+}
+
+/** 查找所有三消及以上匹配 */
+function findAllMatches(board, rows, cols) {
+  const matched = new Set();
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols - 2; c++) {
+      const v = board[r][c];
+      if (v === 0) continue;
+      let end = c;
+      while (end + 1 < cols && board[r][end + 1] === v) end++;
+      if (end - c >= 2) { for (let i = c; i <= end; i++) matched.add(`${r},${i}`); }
+      c = end;
+    }
+  }
+  for (let c = 0; c < cols; c++) {
+    for (let r = 0; r < rows - 2; r++) {
+      const v = board[r][c];
+      if (v === 0) continue;
+      let end = r;
+      while (end + 1 < rows && board[end + 1][c] === v) end++;
+      if (end - r >= 2) { for (let i = r; i <= end; i++) matched.add(`${i},${c}`); }
+      r = end;
+    }
+  }
+  return matched;
+}
+
+/** BFS连通分量：将匹配集按相邻关系分组 */
+function clusterMatches(matchedSet) {
+  const visited = new Set();
+  const groups = [];
+  for (const key of matchedSet) {
+    if (visited.has(key)) continue;
+    const group = [];
+    const queue = [key];
+    visited.add(key);
+    while (queue.length) {
+      const cur = queue.shift();
+      group.push(cur);
+      const [r, c] = cur.split(',').map(Number);
+      for (const [dr, dc] of [[-1,0],[1,0],[0,-1],[0,1]]) {
+        const nk = `${r+dr},${c+dc}`;
+        if (matchedSet.has(nk) && !visited.has(nk)) {
+          visited.add(nk);
+          queue.push(nk);
+        }
+      }
+    }
+    if (group.length > 0) groups.push(group);
+  }
+  return groups;
+}
+
+function isAdjacent(r1, c1, r2, c2) {
+  return Math.abs(r1 - r2) + Math.abs(c1 - c2) === 1;
+}
+
+function trySwap(r1, c1, r2, c2) {
+  const { board, rows, cols } = G;
+  [board[r1][c1], board[r2][c2]] = [board[r2][c2], board[r1][c1]];
+  const matches = findAllMatches(board, rows, cols);
+  if (matches.size > 0) return matches;
+  [board[r1][c1], board[r2][c2]] = [board[r2][c2], board[r1][c1]];
+  return null;
+}
+
+/** 应用重力：消除匹配→下落→填充 */
+function applyGravity(matchedSet) {
+  const { board, layers, rows, cols, obstacles } = G;
+  const layerReduced = new Set();
+
+  for (const key of matchedSet) {
+    const [r, c] = key.split(',').map(Number);
+    if (layers[r][c] > 1) {
+      layers[r][c]--;
+      layerReduced.add(key);
+    }
+  }
+
+  // 清除周边藤蔓和油纸伞
+  for (const key of matchedSet) {
+    const [r, c] = key.split(',').map(Number);
+    for (const [dr, dc] of [[-1,0],[1,0],[0,-1],[0,1]]) {
+      const nr = r + dr, nc = c + dc;
+      if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) {
+        if (obstacles[nr][nc] === OBS_VINE || obstacles[nr][nc] === OBS_UMBRE) {
+          obstacles[nr][nc] = OBS_NONE;
+        }
+      }
+    }
+  }
+
+  // 清除非多层方块
+  for (const key of matchedSet) {
+    if (!layerReduced.has(key)) {
+      const [r, c] = key.split(',').map(Number);
+      board[r][c] = 0; layers[r][c] = 0;
+    }
+  }
+
+  // 重力下落
+  const numT = G.levelConfig.numTypes;
+  const types = Array.from({length: numT}, (_, i) => i + 1);
+  for (let c = 0; c < cols; c++) {
+    const col = [], lays = [];
+    for (let r = rows - 1; r >= 0; r--) {
+      if (obstacles[r][c] === OBS_NONE && board[r][c] !== 0) {
+        col.push(board[r][c]); lays.push(layers[r][c]);
+      }
+    }
+    let idx = 0;
+    for (let r = rows - 1; r >= 0; r--) {
+      if (obstacles[r][c] !== OBS_NONE) continue;
+      if (idx < col.length) { board[r][c] = col[idx]; layers[r][c] = lays[idx]; idx++; }
+      else {
+        board[r][c] = types[Math.floor(Math.random() * types.length)];
+        layers[r][c] = Math.random() < (G.levelConfig.layerProb || 0) ? 2 : 1;
+      }
+    }
+  }
+}
+
+function hasValidMove() {
+  const { board, rows, cols, obstacles } = G;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      if (obstacles[r][c] !== OBS_NONE || board[r][c] === 0) continue;
+      if (c + 1 < cols && obstacles[r][c+1] === OBS_NONE && board[r][c+1] !== 0) {
+        [board[r][c], board[r][c+1]] = [board[r][c+1], board[r][c]];
+        const ok = findAllMatches(board, rows, cols).size > 0;
+        [board[r][c], board[r][c+1]] = [board[r][c+1], board[r][c]];
+        if (ok) return true;
+      }
+      if (r + 1 < rows && obstacles[r+1][c] === OBS_NONE && board[r+1][c] !== 0) {
+        [board[r][c], board[r+1][c]] = [board[r+1][c], board[r][c]];
+        const ok = findAllMatches(board, rows, cols).size > 0;
+        [board[r][c], board[r+1][c]] = [board[r+1][c], board[r][c]];
+        if (ok) return true;
+      }
+    }
+  }
+  return false;
+}
+
+function isTargetReached() { return G.score >= G.targetScore; }
+
+// ==================== 8. 传送带系统 ====================
+function selectConveyorPositions(rows, cols, count, obstacles) {
+  const result = [];
+  const usedRows = new Set(), usedCols = new Set();
+  for (let i = 0; i < count; i++) {
+    // 交替选择行或列传送带
+    const useRow = i % 2 === 0;
+    if (useRow) {
+      // 选障碍物最少的行（避开边缘2行）
+      let bestRow = -1, bestObs = Infinity;
+      for (let r = 2; r < rows - 2; r++) {
+        if (usedRows.has(r)) continue;
+        let obs = 0;
+        for (let c = 0; c < cols; c++) if (obstacles[r][c] !== OBS_NONE) obs++;
+        if (obs < bestObs) { bestObs = obs; bestRow = r; }
+      }
+      if (bestRow >= 0) {
+        usedRows.add(bestRow);
+        result.push({ orientation: 'row', index: bestRow, direction: i % 2 === 0 ? 1 : -1 });
+      }
+    } else {
+      let bestCol = -1, bestObs = Infinity;
+      for (let c = 2; c < cols - 2; c++) {
+        if (usedCols.has(c)) continue;
+        let obs = 0;
+        for (let r = 0; r < rows; r++) if (obstacles[r][c] !== OBS_NONE) obs++;
+        if (obs < bestObs) { bestObs = obs; bestCol = c; }
+      }
+      if (bestCol >= 0) {
+        usedCols.add(bestCol);
+        result.push({ orientation: 'col', index: bestCol, direction: i % 2 === 0 ? 1 : -1 });
+      }
+    }
+  }
+  return result;
+}
+
+function shiftConveyors() {
+  const { board, layers, obstacles, rows, cols, conveyors } = G;
+  for (const conv of conveyors) {
+    if (conv.orientation === 'row') {
+      const r = conv.index, dir = conv.direction;
+      const tiles = [], lays = [];
+      for (let c = 0; c < cols; c++) {
+        if (obstacles[r][c] === OBS_NONE) {
+          tiles.push(board[r][c]); lays.push(layers[r][c]);
+        }
+      }
+      if (tiles.length === 0) continue;
+      if (dir === 1) { tiles.unshift(tiles.pop()); lays.unshift(lays.pop()); }
+      else { tiles.push(tiles.shift()); lays.push(lays.shift()); }
+      let idx = 0;
+      for (let c = 0; c < cols; c++) {
+        if (obstacles[r][c] === OBS_NONE) {
+          board[r][c] = tiles[idx]; layers[r][c] = lays[idx]; idx++;
+        }
+      }
+    } else {
+      const c = conv.index, dir = conv.direction;
+      const tiles = [], lays = [];
+      for (let r = 0; r < rows; r++) {
+        if (obstacles[r][c] === OBS_NONE) {
+          tiles.push(board[r][c]); lays.push(layers[r][c]);
+        }
+      }
+      if (tiles.length === 0) continue;
+      if (dir === 1) { tiles.unshift(tiles.pop()); lays.unshift(lays.pop()); }
+      else { tiles.push(tiles.shift()); lays.push(lays.shift()); }
+      let idx = 0;
+      for (let r = 0; r < rows; r++) {
+        if (obstacles[r][c] === OBS_NONE) {
+          board[r][c] = tiles[idx]; layers[r][c] = lays[idx]; idx++;
+        }
+      }
+    }
+  }
+  G.movesSinceConveyor = 0;
+  Sound.conveyor();
+}
+
+// ==================== 9. 玉兔AI状态机 ====================
+const RbState = {
+  IDLE: 'idle', WANDER: 'wander', PAUSE: 'pause',
+  SPIN: 'spin', LIE_DOWN: 'lie_down',
+  REACT_GENTLE: 'react_gentle', REACT_JUMP: 'react_jump',
+  REACT_SPIN: 'react_spin', REACT_LIE: 'react_lie',
+  STARTLED: 'startled'
+};
+
+class RabbitAI {
+  constructor(boardDims, speedMs) {
+    this.rows = boardDims.rows;
+    this.cols = boardDims.cols;
+    this.speed = speedMs;
+    this.state = RbState.IDLE;
+    this.pos = null;           // {r, c}
+    this.el = document.getElementById('rabbit');
+    this.timer = null;         // setInterval id
+    this.stateTimer = 0;       // ticks in current state
+    this.maxStateTicks = 4;    // random range 2-6
+    this.paceDir = 1;
+    this.paceSteps = 0;
+  }
+
+  start() {
+    this.pos = this._findEmptyCell();
+    if (!this.pos) return;
+    this.el.style.display = 'block';
+    this._transition(RbState.WANDER);
+    this.timer = setInterval(() => this._tick(), this.speed);
+    this._updatePos();
+  }
+
+  stop() {
+    if (this.timer) { clearInterval(this.timer); this.timer = null; }
+    this.el.style.display = 'none';
+    this.pos = null;
+  }
+
+  // 外部触发：消除反应
+  react(matchSize, isChain) {
+    // 中断当前状态
+    if (isChain || matchSize >= 8) {
+      this._transition(RbState.REACT_LIE);
+    } else if (matchSize >= 5) {
+      this._transition(RbState.REACT_SPIN);
+    } else if (matchSize >= 4) {
+      this._transition(RbState.REACT_JUMP);
+    } else {
+      this._transition(RbState.REACT_GENTLE);
+    }
+    Sound.rabbit();
+    // 反应结束后返回漫游
+    const dur = { react_gentle:500, react_jump:600, react_spin:1200, react_lie:2500 }[this.state] || 500;
+    setTimeout(() => {
+      if (this.state && this.state.startsWith('react_')) {
+        // 驱离到远处
+        this.pos = this._findFarCell();
+        this._updatePos();
+        this._transition(RbState.WANDER);
+      }
+    }, dur);
+  }
+
+  startle() {
+    this._transition(RbState.STARTLED);
+    Sound.rabbit();
+    setTimeout(() => {
+      this.pos = this._findFarCell();
+      this._updatePos();
+      this._transition(RbState.WANDER);
+    }, 500);
+  }
+
+  // 检查兔子是否在某个位置
+  isAt(r, c) { return this.pos && this.pos.r === r && this.pos.c === c; }
+
+  _tick() {
+    this.stateTimer++;
+    const next = this._pickNext();
+    if (next !== this.state) this._transition(next);
+    this._executeState();
+  }
+
+  _pickNext() {
+    // 反应状态不自动切换
+    if (this.state.startsWith('react_') || this.state === RbState.STARTLED) return this.state;
+
+    // WANDER 持续2-5 tick，然后随机转换
+    if (this.state === RbState.WANDER && this.stateTimer >= 2 + Math.floor(Math.random() * 4)) {
+      const r = Math.random();
+      if (r < 0.35) return RbState.PAUSE;
+      if (r < 0.55) return RbState.SPIN;
+      if (r < 0.70) return RbState.LIE_DOWN;
+      return RbState.WANDER; // 继续漫游
+    }
+    // PAUSE 持续 1-3 tick
+    if (this.state === RbState.PAUSE && this.stateTimer >= 1 + Math.floor(Math.random() * 3)) {
+      return RbState.WANDER;
+    }
+    // SPIN 持续 1 tick
+    if (this.state === RbState.SPIN && this.stateTimer >= 1) return RbState.WANDER;
+    // LIE_DOWN 持续 2-4 tick
+    if (this.state === RbState.LIE_DOWN && this.stateTimer >= 2 + Math.floor(Math.random() * 3)) {
+      return RbState.WANDER;
+    }
+    return this.state;
+  }
+
+  _executeState() {
+    switch (this.state) {
+      case RbState.WANDER: this._wanderStep(); break;
+      case RbState.PAUSE:
+        // 随机甩耳
+        if (Math.random() < 0.3) { this.el.classList.add('ear-flick'); setTimeout(() => this.el.classList.remove('ear-flick'), 350); }
+        break;
+      case RbState.LIE_DOWN: break; // 纯CSS动画
+      case RbState.SPIN: break; // 纯CSS动画
+    }
+  }
+
+  _wanderStep() {
+    const { r, c } = this.pos || {};
+    if (r == null) return;
+    const dirs = [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[-1,1],[1,-1],[1,1]];
+    shuffleArray(dirs);
+    for (const [dr, dc] of dirs) {
+      const nr = r + dr, nc = c + dc;
+      if (nr >= 0 && nr < this.rows && nc >= 0 && nc < this.cols &&
+          G.obstacles && G.obstacles[nr][nc] === OBS_NONE && G.board && G.board[nr][nc] !== 0) {
+        this.pos = { r: nr, c: nc };
+        this._updatePos();
+        return;
+      }
+    }
+    // 无路可走，瞬移
+    this.pos = this._findEmptyCell();
+    if (this.pos) this._updatePos();
+  }
+
+  _transition(newState) {
+    this.state = newState;
+    this.stateTimer = 0;
+    // 更新CSS类名
+    this.el.className = 'rabbit state-' + newState;
+  }
+
+  _findEmptyCell() {
+    const cells = [];
+    for (let r = 0; r < this.rows; r++)
+      for (let c = 0; c < this.cols; c++)
+        if (G.obstacles && G.obstacles[r][c] === OBS_NONE && G.board && G.board[r][c] !== 0)
+          cells.push([r, c]);
+    if (cells.length === 0) return null;
+    const [r, c] = cells[Math.floor(Math.random() * cells.length)];
+    return { r, c };
+  }
+
+  _findFarCell() {
+    const cells = [];
+    if (!this.pos) return this._findEmptyCell();
+    for (let r = 0; r < this.rows; r++)
+      for (let c = 0; c < this.cols; c++)
+        if (G.obstacles && G.obstacles[r][c] === OBS_NONE && G.board && G.board[r][c] !== 0)
+          cells.push([r, c, Math.abs(r - this.pos.r) + Math.abs(c - this.pos.c)]);
+    if (cells.length === 0) return null;
+    cells.sort((a, b) => b[2] - a[2]);
+    const top = cells.slice(0, Math.max(3, Math.floor(cells.length * 0.3)));
+    const [r, c] = top[Math.floor(Math.random() * top.length)];
+    return { r, c };
+  }
+
+  _updatePos() {
+    if (!this.pos) return;
+    const wrapper = document.getElementById('boardWrapper');
+    const boardEl = document.getElementById('gameBoard');
+    if (!wrapper || !boardEl) return;
+    const boardRect = boardEl.getBoundingClientRect();
+    const wrapperRect = wrapper.getBoundingClientRect();
+    const style = getComputedStyle(boardEl);
+    const gap = parseFloat(style.gap) || 2;
+    const padding = gap;
+    const cellW = (boardRect.width - padding * 2 - gap * (G.cols - 1)) / G.cols;
+    const cellH = (boardRect.height - padding * 2 - gap * (G.rows - 1)) / G.rows;
+    const left = boardRect.left - wrapperRect.left + padding + this.pos.c * (cellW + gap) + cellW / 2;
+    const top = boardRect.top - wrapperRect.top + padding + this.pos.r * (cellH + gap) + cellH / 2;
+    this.el.style.left = left + 'px';
+    this.el.style.top = top + 'px';
+  }
+
+  // 棋盘变更后调用（renderBoard后）
+  refreshPosition() {
+    if (this.pos) this._updatePos();
+    else { this.pos = this._findEmptyCell(); if (this.pos) { this._updatePos(); this.el.style.display = 'block'; } }
+  }
+}
+
+// ==================== 10. 粒子特效引擎 ====================
+class ParticleEngine {
+  constructor(canvasId) {
+    this.canvas = document.getElementById(canvasId);
+    this.ctx = this.canvas.getContext('2d');
+    this.particles = [];
+    this.running = false;
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this._resize();
+  }
+
+  _resize() {
+    const parent = this.canvas.parentElement;
+    if (!parent) return;
+    const rect = parent.getBoundingClientRect();
+    this.canvas.width = rect.width * this.dpr;
+    this.canvas.height = rect.height * this.dpr;
+    this.ctx.setTransform(1, 0, 0, 1, 0, 0);
+    this.ctx.scale(this.dpr, this.dpr);
+    this.w = rect.width; this.h = rect.height;
+  }
+
+  emit(config) {
+    const { type, x, y, count, color, spread, lifetime, size } = config;
+    for (let i = 0; i < (count || 1); i++) {
+      const p = { type, x, y, life: lifetime || 0.8, maxLife: lifetime || 0.8, color, size: size || 3 };
+      const sp = spread || 20;
+      switch (type) {
+        case 'ink_blob':
+          p.vx = (Math.random() - 0.5) * sp; p.vy = (Math.random() - 0.5) * sp - 0.5;
+          p.size = 2 + Math.random() * 5; p.wobble = Math.random() * 2;
+          break;
+        case 'ring':
+          p.angle = (i / count) * Math.PI * 2; p.radius = 0;
+          p.maxRadius = sp; p.size = 1.5 + Math.random();
+          break;
+        case 'shard':
+          p.vx = (Math.random() - 0.5) * sp * 2; p.vy = (Math.random() - 0.5) * sp * 2 - 2;
+          p.rot = Math.random() * 360; p.rotSpd = (Math.random() - 0.5) * 8;
+          p.w = 2 + Math.random() * 4; p.h = 1 + Math.random() * 2;
+          break;
+        case 'trail':
+          p.vx = (Math.random() - 0.5) * sp * 0.6; p.vy = -1.5 - Math.random() * 3;
+          p.trail = []; p.maxTrail = 6; p.size = 1.5;
+          break;
+        case 'petal':
+          p.vx = (Math.random() - 0.5) * 0.6; p.vy = 0.5 + Math.random() * 1.2;
+          p.rot = Math.random() * 360; p.rotSpd = (Math.random() - 0.5) * 2;
+          p.size = 3 + Math.random() * 5; p.swing = Math.random() * 0.03;
+          break;
+      }
+      this.particles.push(p);
+    }
+    if (!this.running) this._start();
+  }
+
+  _start() {
+    this.running = true;
+    this._lastTime = performance.now();
+    this._loop();
+  }
+
+  _loop() {
+    if (!this.running) return;
+    const now = performance.now();
+    const dt = Math.min((now - this._lastTime) / 1000, 0.05);
+    this._lastTime = now;
+    this._update(dt);
+    this._render();
+    if (this.particles.length > 0) {
+      requestAnimationFrame(() => this._loop());
+    } else {
+      this.running = false;
+      this.ctx.clearRect(0, 0, this.w, this.h);
+    }
+  }
+
+  _update(dt) {
+    for (let i = this.particles.length - 1; i >= 0; i--) {
+      const p = this.particles[i];
+      p.life -= dt;
+      if (p.life <= 0) { this.particles.splice(i, 1); continue; }
+      switch (p.type) {
+        case 'ink_blob':
+          p.x += p.vx * dt * 30; p.y += p.vy * dt * 30;
+          p.size *= (1 + dt * 0.5);
+          break;
+        case 'ring':
+          p.radius += (p.maxRadius / p.maxLife) * dt * 60;
+          break;
+        case 'shard':
+          p.x += p.vx * dt * 30; p.y += p.vy * dt * 30;
+          p.rot += p.rotSpd * dt * 60; p.vy += dt * 4;
+          break;
+        case 'trail':
+          p.x += p.vx * dt * 30; p.y += p.vy * dt * 30;
+          p.trail.push({ x: p.x, y: p.y, life: 0.4 });
+          if (p.trail.length > p.maxTrail) p.trail.shift();
+          for (const t of p.trail) t.life -= dt;
+          break;
+        case 'petal':
+          p.x += p.vx * dt * 30 + Math.sin(p.y * 0.02) * 0.5;
+          p.y += p.vy * dt * 30;
+          p.rot += p.rotSpd * dt * 60;
+          break;
+      }
+    }
+    // 粒子池上限
+    while (this.particles.length > 150) this.particles.shift();
+  }
+
+  _render() {
+    const ctx = this.ctx;
+    ctx.clearRect(0, 0, this.w, this.h);
+    for (const p of this.particles) {
+      const alpha = Math.max(0, p.life / p.maxLife) * 0.7;
+      ctx.globalAlpha = alpha;
+      switch (p.type) {
+        case 'ink_blob':
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+          break;
+        case 'ring':
+          ctx.strokeStyle = p.color;
+          ctx.lineWidth = p.size;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          ctx.stroke();
+          break;
+        case 'shard':
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+          break;
+        case 'trail':
+          ctx.strokeStyle = p.color;
+          ctx.lineWidth = p.size;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          const pts = p.trail.filter(t => t.life > 0);
+          if (pts.length > 1) {
+            ctx.moveTo(pts[0].x, pts[0].y);
+            for (const t of pts) ctx.lineTo(t.x, t.y);
+            ctx.stroke();
+          }
+          break;
+        case 'petal':
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = Array.isArray(p.color) ? p.color[0] : p.color;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, p.size * 0.6, p.size, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+          break;
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+}
+
+let fxEngine = null;
+
+// ==================== 11. 特效触发函数 ====================
+function triggerEffects(matchedSet, chainCount, theme) {
+  if (!fxEngine) return;
+  const groups = clusterMatches(matchedSet);
+  const pt = theme.particle;
+
+  for (const group of groups) {
+    const coords = group.map(k => k.split(',').map(Number));
+    const cx = coords.reduce((s, c) => s + c[1], 0) / coords.length;
+    const cy = coords.reduce((s, c) => s + c[0], 0) / coords.length;
+
+    // 像素坐标估算
+    const boardEl = document.getElementById('gameBoard');
+    if (!boardEl) continue;
+    const rect = boardEl.getBoundingClientRect();
+    const gap = parseFloat(getComputedStyle(boardEl).gap) || 2;
+    const pad = gap;
+    const cellW = (rect.width - pad * 2 - gap * (G.cols - 1)) / G.cols;
+    const cellH = (rect.height - pad * 2 - gap * (G.rows - 1)) / G.rows;
+    const px = pad + cx * (cellW + gap) + cellW / 2;
+    const py = pad + cy * (cellH + gap) + cellH / 2;
+
+    const size = group.length;
+
+    if (size >= 5 || chainCount >= 2) {
+      // 三级特效：全屏粒子雨+流光+震动
+      fxEngine.emit({ type:'trail', x:px, y:py, count:8, spread:60, color:pt.trailColor, lifetime:1.8, size:2 });
+      fxEngine.emit({ type:'petal', x:px, y:py-20, count:25, spread:150, color:pt.petalColors, lifetime:3.5, size:4 });
+      screenShake(400);
+      Sound.match5();
+    } else if (size >= 4) {
+      // 二级特效：环形光纹+碎裂
+      fxEngine.emit({ type:'ring', x:px, y:py, count:1, spread:45, color:pt.ringColor, lifetime:0.8, size:2.5 });
+      fxEngine.emit({ type:'shard', x:px, y:py, count:10, spread:28, color:pt.inkColor, lifetime:0.7, size:2 });
+      Sound.match4();
+    } else {
+      // 一级特效：水墨晕染
+      fxEngine.emit({ type:'ink_blob', x:px, y:py, count:7, spread:22, color:pt.inkColor, lifetime:0.6, size:3 });
+      Sound.match3();
+    }
+  }
+}
+
+function screenShake(dur) {
+  const el = document.getElementById('gameWrapper');
+  if (!el) return;
+  el.classList.add('screen-shake');
+  setTimeout(() => el.classList.remove('screen-shake'), dur);
+}
+
+// ==================== 12. UI渲染 ====================
+const gameBoardEl = document.getElementById('gameBoard');
+const boardWrapper = document.getElementById('boardWrapper');
+
+function renderBoard() {
+  const { board, obstacles, layers, rows, cols, selected, cachedSVGs } = G;
+  gameBoardEl.innerHTML = '';
+  gameBoardEl.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+  gameBoardEl.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
+
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      cell.dataset.r = r; cell.dataset.c = c;
+
+      if (obstacles[r][c] !== OBS_NONE) {
+        cell.classList.add(OBS_CLASS[obstacles[r][c]] || '');
+        const inner = document.createElement('div');
+        inner.className = 'tile-inner';
+        inner.innerHTML = OBS_SVG[obstacles[r][c]] || '';
+        cell.appendChild(inner);
+      } else if (board[r][c] !== 0) {
+        const typeIdx = board[r][c] - 1;
+        if (layers[r][c] > 1) cell.classList.add('layer-2');
+        const inner = document.createElement('div');
+        inner.className = 'tile-inner';
+        inner.innerHTML = cachedSVGs[typeIdx] || '';
+        cell.appendChild(inner);
+      }
+
+      cell.addEventListener('click', () => onCellClick(r, c));
+      cell.addEventListener('touchstart', (e) => handleTouchStart(e, r, c), { passive: false });
+      cell.addEventListener('touchend', (e) => handleTouchEnd(e, r, c), { passive: false });
+
+      gameBoardEl.appendChild(cell);
+    }
+  }
+
+  // 选中状态
+  if (selected) {
+    const sel = gameBoardEl.querySelector(`[data-r="${selected.r}"][data-c="${selected.c}"]`);
+    if (sel) sel.classList.add('selected');
+  }
+
+  // 粒子画布大小更新
+  if (fxEngine) fxEngine._resize();
+}
+
+function updateStats() {
+  document.getElementById('sLevel').textContent = `${G.levelIndex + 1}/${TOTAL_LEVELS}`;
+  document.getElementById('sMoves').textContent = G.movesLeft;
+  document.getElementById('sTarget').textContent = G.targetScore;
+  // 高分从存档读取
+  document.getElementById('sHigh').textContent = appSave.totalHighScore || 0;
+}
+
+function updatePowerBar() {
+  document.getElementById('badgeHammer').textContent = G.items.hammer;
+  document.getElementById('badgeWind').textContent = G.items.wind;
+  document.getElementById('powHammer').disabled = G.items.hammer <= 0 || G.isProcessing;
+  document.getElementById('powWind').disabled = G.items.wind <= 0 || G.isProcessing;
+}
+
+// ==================== 13. 交互处理 ====================
+let touchStartRC = null;
+
+function handleTouchStart(e, r, c) {
+  touchStartRC = { r, c };
+}
+
+function handleTouchEnd(e, r, c) {
+  if (!touchStartRC) return;
+  const sr = touchStartRC.r, sc = touchStartRC.c;
+  touchStartRC = null;
+  const dr = r - sr, dc = c - sc;
+  if (Math.abs(dr) + Math.abs(dc) === 1) {
+    attemptSwap(sr, sc, r, c);
+  } else if (dr === 0 && dc === 0) {
+    onCellClick(r, c);
+  }
+}
+
+function onCellClick(r, c) {
+  if (G.isProcessing) return;
+  if (G.obstacles[r][c] !== OBS_NONE) return;
+  if (G.board[r][c] === 0) return;
+  // 兔子占据的格子不可点击
+  if (G.rabbitAI && G.rabbitAI.isAt(r, c)) return;
+
+  const { selected } = G;
+
+  if (selected === null) {
+    G.selected = { r, c };
+    renderBoard();
+    Sound.select();
+  } else if (selected.r === r && selected.c === c) {
+    G.selected = null;
+    renderBoard();
+  } else if (isAdjacent(selected.r, selected.c, r, c)) {
+    attemptSwap(selected.r, selected.c, r, c);
+  } else {
+    G.selected = { r, c };
+    renderBoard();
+    Sound.select();
+  }
+}
+
+async function attemptSwap(r1, c1, r2, c2) {
+  if (G.isProcessing) return;
+  if (G.obstacles[r1][c1] !== OBS_NONE || G.board[r1][c1] === 0) return;
+  if (G.obstacles[r2][c2] !== OBS_NONE || G.board[r2][c2] === 0) return;
+  // 检查兔子是否在交换格上
+  if (G.rabbitAI && (G.rabbitAI.isAt(r1, c1) || G.rabbitAI.isAt(r2, c2))) return;
+
+  G.selected = null;
+  G.isProcessing = true;
+  Sound.swap();
+
+  const matches = trySwap(r1, c1, r2, c2);
+
+  if (matches) {
+    G.movesLeft--;
+    G.movesSinceConveyor++;
+    updateStats();
+
+    // 交换动画
+    renderBoard();
+    const c1El = gameBoardEl.querySelector(`[data-r="${r1}"][data-c="${c1}"]`);
+    const c2El = gameBoardEl.querySelector(`[data-r="${r2}"][data-c="${c2}"]`);
+    const dr = r2 - r1, dc = c2 - c1;
+    if (c1El) c1El.classList.add(dc > 0 ? 'swap-right' : dc < 0 ? 'swap-left' : dr > 0 ? 'swap-down' : 'swap-up');
+    if (c2El) c2El.classList.add(dc > 0 ? 'swap-left' : dc < 0 ? 'swap-right' : dr > 0 ? 'swap-up' : 'swap-down');
+    await sleep(180);
+
+    // 检查兔子附近
+    checkRabbitNearby(matches);
+
+    // 处理连锁消除
+    await processChain(matches);
+
+    // 传送带
+    if (G.conveyors.length > 0 && G.movesSinceConveyor >= (G.levelConfig.conveyorInterval || 3)) {
+      shiftConveyors();
+      renderBoard();
+      await sleep(200);
+      const convMatches = findAllMatches(G.board, G.rows, G.cols);
+      if (convMatches.size > 0) {
+        G.isProcessing = true; // 防止递归isProcessing问题
+        await processChain(convMatches);
+      }
+    }
+
+    G.isProcessing = false;
+    renderBoard();
+    updateStats();
+    if (G.rabbitAI) G.rabbitAI.refreshPosition();
+
+    checkEndConditions();
+  } else {
+    // 无效交换，换回
+    [G.board[r1][c1], G.board[r2][c2]] = [G.board[r2][c2], G.board[r1][c1]];
+    Sound.invalid();
+    G.isProcessing = false;
+    renderBoard();
+    const el1 = gameBoardEl.querySelector(`[data-r="${r1}"][data-c="${c1}"]`);
+    const el2 = gameBoardEl.querySelector(`[data-r="${r2}"][data-c="${c2}"]`);
+    if (el1) { el1.style.transform = 'translateX(-3px)'; setTimeout(() => el1.style.transform = '', 150); }
+    if (el2) { el2.style.transform = 'translateX(3px)'; setTimeout(() => el2.style.transform = '', 150); }
+  }
+}
+
+function checkRabbitNearby(matchedSet) {
+  if (!G.rabbitAI || !G.rabbitAI.pos) return;
+  const { r: rr, c: rc } = G.rabbitAI.pos;
+  for (const key of matchedSet) {
+    const [r, c] = key.split(',').map(Number);
+    if (Math.abs(r - rr) <= 2 && Math.abs(c - rc) <= 2) {
+      // 计算匹配大小
+      const groups = clusterMatches(matchedSet);
+      let maxSize = 0;
+      for (const g of groups) {
+        const nearby = g.filter(k => {
+          const [gr, gc] = k.split(',').map(Number);
+          return Math.abs(gr - rr) <= 1 && Math.abs(gc - rc) <= 1;
+        });
+        if (nearby.length > 0) maxSize = Math.max(maxSize, g.length);
+      }
+      if (maxSize > 0) {
+        G.rabbitAI.react(maxSize, G.chainCount >= 2);
+        return;
+      }
+    }
+  }
+}
+
+async function processChain(initialMatches) {
+  let matches = initialMatches;
+  G.chainCount = 0;
+  let totalMatched = 0;
+
+  while (matches.size > 0 && G.chainCount < 20) { // 安全上限
+    G.chainCount++;
+    totalMatched += matches.size;
+
+    // 分级特效
+    triggerEffects(matches, G.chainCount, G.theme);
+
+    // 分数（连锁加成）
+    const chainBonus = Math.min(G.chainCount - 1, 5) * 25;
+    G.score += matches.size * 10 + chainBonus;
+
+    await sleep(250);
+    applyGravity(matches);
+    renderBoard();
+    if (G.rabbitAI) G.rabbitAI.refreshPosition();
+    await sleep(180);
+
+    matches = findAllMatches(G.board, G.rows, G.cols);
+  }
+
+  // 连锁消除触发兔子卧赏
+  if (G.chainCount >= 2 && G.rabbitAI) {
+    G.rabbitAI.react(totalMatched, true);
+  }
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+function checkEndConditions() {
+  if (isTargetReached()) {
+    if (G.rabbitAI) G.rabbitAI.stop();
+    Sound.levelUp();
+    saveProgress();
+    setTimeout(() => showLevelComplete(), 500);
+  } else if (G.movesLeft <= 0) {
+    if (G.rabbitAI) G.rabbitAI.stop();
+    Sound.fail();
+    setTimeout(() => showFail(), 500);
+  } else if (!hasValidMove()) {
+    G.isProcessing = true;
+    Sound.wind();
+    useWindForce();
+    G.isProcessing = false;
+    renderBoard();
+    if (G.rabbitAI) G.rabbitAI.refreshPosition();
+  }
+}
+
+// ==================== 14. 道具 ====================
+function useHammer() {
+  if (G.isProcessing || G.items.hammer <= 0 || !G.selected) return;
+  const { r, c } = G.selected;
+  if (G.obstacles[r][c] !== OBS_NONE || G.board[r][c] === 0) return;
+
+  G.items.hammer--;
+  G.board[r][c] = 0; G.layers[r][c] = 0;
+  G.selected = null;
+  updatePowerBar();
+  Sound.hammer();
+
+  // 水墨闪光动画
+  const el = document.getElementById('powHammer');
+  el.classList.add('using');
+  setTimeout(() => el.classList.remove('using'), 500);
+
+  dropGravitySimple(G.board, G.layers, G.obstacles, G.rows, G.cols);
+  fillEmptyCells(G.board, G.layers, G.obstacles, G.rows, G.cols, G.levelConfig.numTypes);
+  renderBoard();
+
+  const newM = findAllMatches(G.board, G.rows, G.cols);
+  if (newM.size > 0) {
+    G.isProcessing = true;
+    processChain(newM).then(() => {
+      G.isProcessing = false;
+      G.movesLeft--;
+      updateStats();
+      if (G.rabbitAI) G.rabbitAI.refreshPosition();
+      checkEndConditions();
+    });
+  } else {
+    G.movesLeft--;
+    updateStats();
+    checkEndConditions();
+  }
+}
+
+function useWind() {
+  if (G.isProcessing || G.items.wind <= 0) return;
+  G.items.wind--;
+  updatePowerBar();
+  Sound.wind();
+
+  const el = document.getElementById('powWind');
+  el.classList.add('using');
+  setTimeout(() => el.classList.remove('using'), 500);
+
+  G.selected = null;
+  useWindForce();
+  renderBoard();
+  if (G.rabbitAI) G.rabbitAI.refreshPosition();
+  if (!hasValidMove()) useWindForce();
+}
+
+function useWindForce() {
+  const { board, obstacles, layers, rows, cols } = G;
+  const tiles = [];
+  for (let r = 0; r < rows; r++)
+    for (let c = 0; c < cols; c++)
+      if (obstacles[r][c] === OBS_NONE && board[r][c] !== 0) {
+        tiles.push({ t: board[r][c], l: layers[r][c] });
+      }
+  shuffleArray(tiles);
+  let idx = 0;
+  for (let r = 0; r < rows; r++)
+    for (let c = 0; c < cols; c++)
+      if (obstacles[r][c] === OBS_NONE) {
+        if (idx < tiles.length) { board[r][c] = tiles[idx].t; layers[r][c] = tiles[idx].l; idx++; }
+        else { board[r][c] = Math.floor(Math.random() * G.levelConfig.numTypes) + 1; layers[r][c] = 1; }
+      }
+  const initM = findAllMatches(board, rows, cols);
+  if (initM.size > 0) {
+    clearMatchesInPlace(board, layers, obstacles, rows, cols, initM);
+    fillEmptyCells(board, layers, obstacles, rows, cols, G.levelConfig.numTypes);
+  }
+  renderBoard();
+}
+
+// ==================== 15. 存档系统 ====================
+// CUSTOM: 修改 createDefaultSave 调整初始道具数量
+function createDefaultSave() {
+  return {
+    unlockedLevel: 0,
+    highScores: {},
+    totalHighScore: 0,
+    items: { hammer: 2, wind: 2 },
+    quizCompleted: false,
+    lastPlayed: null
+  };
+}
+
+let appSave = loadSave();
+
+function loadSave() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw) {
+      const data = JSON.parse(raw);
+      const def = createDefaultSave();
+      for (const k of Object.keys(def)) {
+        if (!(k in data)) data[k] = def[k];
+      }
+      // 合并嵌套对象
+      if (!data.items || typeof data.items !== 'object') data.items = def.items;
+      for (const ik of Object.keys(def.items)) {
+        if (!(ik in data.items)) data.items[ik] = def.items[ik];
+      }
+      return data;
+    }
+  } catch (_) {}
+  return createDefaultSave();
+}
+
+function writeSave(save) {
+  save.lastPlayed = Date.now();
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (_) {}
+}
+
+function saveProgress() {
+  const lvl = G.levelIndex;
+  if (!appSave.highScores[lvl] || G.score > appSave.highScores[lvl])
+    appSave.highScores[lvl] = G.score;
+  if (G.score > appSave.totalHighScore)
+    appSave.totalHighScore = G.score;
+  if (lvl + 1 > appSave.unlockedLevel && lvl + 1 < TOTAL_LEVELS)
+    appSave.unlockedLevel = lvl + 1;
+  appSave.items = { ...G.items };
+  writeSave(appSave);
+}
+
+// ==================== 16. 游戏流程 ====================
+function startLevel(levelIndex) {
+  if (G.rabbitAI) G.rabbitAI.stop();
+  G.isProcessing = true;
+
+  const config = generateLevelConfig(levelIndex);
+  const theme = getTheme(levelIndex);
+  const cachedSVGs = getThemePatterns(theme);
+
+  G.levelIndex = levelIndex;
+  G.levelConfig = config;
+  G.theme = theme;
+  G.cachedSVGs = cachedSVGs;
+  G.rows = config.rows;
+  G.cols = config.cols;
+  G.movesLeft = config.moves;
+  G.targetScore = config.targetScore;
+  G.score = 0;
+  G.selected = null;
+  G.movesSinceConveyor = 0;
+  G.chainCount = 0;
+  G.items = {
+    hammer: appSave.items.hammer || 2,
+    wind: appSave.items.wind || 2
+  };
+
+  const result = generateBoard(config.rows, config.cols, config.numTypes, config.obstacleCount, config.layerProb);
+  G.board = result.board;
+  G.obstacles = result.obstacles;
+  G.layers = result.layers;
+
+  // 传送带
+  G.conveyors = config.conveyorCount > 0
+    ? selectConveyorPositions(config.rows, config.cols, config.conveyorCount, G.obstacles)
+    : [];
+
+  // 兔子
+  G.rabbitAI = new RabbitAI({ rows: config.rows, cols: config.cols }, config.rabbitSpeed);
+
+  // 更新UI
+  document.getElementById('levelName').textContent = theme.name;
+  updateStats();
+  updatePowerBar();
+  renderBoard();
+  if (fxEngine) fxEngine._resize();
+
+  G.rabbitAI.start();
+
+  // 保存
+  if (!appSave.lastPlayed && levelIndex === 0) {
+    writeSave(appSave);
+  }
+
+  G.isProcessing = false;
+}
+
+// ==================== 17. 弹窗与对话系统 ====================
+// CUSTOM: 修改 MESSAGES 调整每关通关文案
+// 规则：第1关特殊祝福 | 每奇数关温馨短句 | 第20关终极贺卡
+const MESSAGES = {
+  1:  { title:'祝陈生日快乐', text:'岁岁无忧，日日清欢。\n愿君如初春新柳，自在生长。\n梅花落尽，便是春风。' },
+  3:  { title:'夏荷微绽', text:'一池清荷，半日闲暇。\n你走过的每一步，都在绘成风景。' },
+  5:  { title:'如意呈祥', text:'世间美好，与你环环相扣。\n生辰之喜，岁岁年年。' },
+  7:  { title:'竹影清风', text:'风过竹林，细语呢喃。\n愿你心有千千竹，节节向青云。' },
+  9:  { title:'幽兰空谷', text:'兰生幽谷，不以无人而不芳。\n你所有的坚持，都在悄然绽放。' },
+  11: { title:'秋月无边', text:'海上生明月，天涯共此时。\n所念皆如愿，所行皆坦途。' },
+  13: { title:'宫灯映彩', text:'千灯照夜，万喜同欢。\n光明在前，一路温暖相伴。' },
+  15: { title:'金玉满堂', text:'金玉其质，锦绣其心。\n三餐四季，平安喜乐常伴。' },
+  17: { title:'山河远阔', text:'心中有山海，步步皆风景。\n愿君遍历山河，归来仍是少年。' },
+  19: { title:'秋菊傲霜', text:'不是花中偏爱菊，此花开尽更无花。\n步步生花，关关皆胜。' },
+};
+
+function showLevelComplete() {
+  const lvl = G.levelIndex;
+  const lvlNum = lvl + 1;
+
+  if (lvlNum >= TOTAL_LEVELS) {
+    // 终极生日贺卡
+    showFinalBirthday();
+    return;
+  }
+
+  const msg = MESSAGES[lvlNum];
+  updateSaveOnComplete();
+
+  if (msg) {
+    Sound.message();
+    const petalCount = lvlNum === 1 ? 60 : 30;
+    spawnPetals(petalCount, G.theme.particle.petalColors);
+    document.getElementById('msgTitle').textContent = msg.title;
+    document.getElementById('msgText').textContent = msg.text;
+    document.getElementById('overlayMsg').classList.add('active');
+    document.getElementById('btnMsgNext').onclick = () => {
+      document.getElementById('overlayMsg').classList.remove('active');
+      stopPetals();
+      startLevel(lvl + 1);
+    };
+  } else {
+    // 偶数关无弹窗，直接下一关
+    startLevel(lvl + 1);
+  }
+}
+
+function updateSaveOnComplete() {
+  const lvl = G.levelIndex;
+  if (!appSave.highScores[lvl] || G.score > appSave.highScores[lvl])
+    appSave.highScores[lvl] = G.score;
+  if (G.score > appSave.totalHighScore)
+    appSave.totalHighScore = G.score;
+  if (lvl + 1 > appSave.unlockedLevel && lvl + 1 < TOTAL_LEVELS)
+    appSave.unlockedLevel = lvl + 1;
+
+  // 道具奖励
+  if ((lvl + 1) % 5 === 0) G.items.hammer++;
+  if ((lvl + 1) % 4 === 0) G.items.wind++;
+
+  appSave.items = { ...G.items };
+  writeSave(appSave);
+  updateStats();
+  updatePowerBar();
+}
+
+function showFail() {
+  document.getElementById('overlayFail').classList.add('active');
+  document.getElementById('btnFailRetry').onclick = () => {
+    document.getElementById('overlayFail').classList.remove('active');
+    startLevel(G.levelIndex);
+  };
+}
+
+// ==================== 18. 终极贺卡 + 文化问答 ====================
+// CUSTOM: 修改 QUIZ_BANK 替换问答题目
+const QUIZ_BANK = [
+  {
+    question: '"梅兰竹菊"中，象征高洁清雅的"兰"在国画中常与哪种意境搭配？',
+    options: ['幽谷空山', '繁华闹市', '大漠孤烟'],
+    answer: 0,
+    blessing: '\n\n幽兰生于空谷，不与群芳争艳；\n正如你独有的人格光华——\n温润却不柔弱，清雅而非孤高。\n愿你如兰，在自己的山水里从容绽放。\n——陈，生日快乐。'
+  },
+  {
+    question: '中国传统"岁寒三友"指的是哪三种植物？',
+    options: ['松、竹、梅', '桃、李、杏', '兰、菊、荷'],
+    answer: 0,
+    blessing: '\n\n松之坚毅，竹之虚心，梅之傲骨。\n愿这三种品格常伴你左右——\n风雨不动安如山，虚怀若谷纳百川，\n历经冬寒终迎春。\n——陈，岁岁常欢愉。'
+  },
+  {
+    question: '国画中"留白"的意境主要表达什么？',
+    options: ['画家没画完', '以无为有、意境深远', '节省颜料'],
+    answer: 1,
+    blessing: '\n\n留白不是空缺，是给想象以自由。\n人生亦如此——不必填满所有缝隙，\n给心留一片空白，让美好自然生长。\n愿你的生活，张弛有度，收放自如。\n——陈，生日快乐。'
+  },
+  {
+    question: '"青花瓷"的发源地是中国哪个省份？',
+    options: ['江苏', '江西', '浙江'],
+    answer: 1,
+    blessing: '\n\n青花之美，在素胚勾勒，在窑火淬炼。\n你亦如此——时光为胚，经历为火，\n终成独一无二的传世之作。\n愿你如玉瓷，温润而坚韧。\n——陈，岁岁无忧。'
+  },
+  {
+    question: '中国书法中"永字八法"代表什么？',
+    options: ['八种字体', '八个笔画的基本写法', '八位书法家'],
+    answer: 1,
+    blessing: '\n\n一"永"字藏八法，一笔一画见乾坤。\n人生亦如习字——需耐心、需专注、\n需在日复一日的练习中磨出风骨。\n愿你落笔生花，写就锦绣年华。\n——陈，生辰欢喜。'
+  },
+  {
+    question: '"曲水流觞"是哪项中国传统雅集的习俗？',
+    options: ['中秋赏月', '上巳修禊', '元宵灯会'],
+    answer: 1,
+    blessing: '\n\n曲水流觞，一觞一咏，畅叙幽情。\n愿你的生命中也常有这样的时刻——\n与知己相聚，与美好相逢，\n在时光的流水里从容举杯。\n——陈，岁岁长安。'
+  },
+];
+
+function showFinalBirthday() {
+  updateSaveOnComplete();
+  appSave.unlockedLevel = TOTAL_LEVELS - 1;
+  writeSave(appSave);
+
+  Sound.levelUp();
+  spawnPetals(120, ['#E8B4B4', '#F5D5C8', '#E0CFA8', '#D5E0D0']);
+
+  const overlay = document.getElementById('overlayBirthday');
+  const quizSection = document.getElementById('quizSection');
+  const bdayMsg = document.getElementById('birthdayMsg');
+
+  // 基础贺词
+  bdayMsg.innerHTML = `
+    <p style="text-align:center;margin-bottom:12px;">陈：</p>
+    <p>二十关山水迢迢，一路行来，恰似人生风物。</p>
+    <p>有初识时的从容，有藤蔓假山的波折，</p>
+    <p>更有玉兔相伴、清风拂面的温柔。</p>
+    <br>
+    <p>愿你如青瓷般沉静温润，如墨荷般风骨卓然；</p>
+    <p>愿你笔下的墨香永远馥郁，</p>
+    <p>心中的山水永远清明。</p>
+    <br>
+    <p>祝 <strong style="color:var(--cinnabar);">陈</strong> 生日快乐，</p>
+    <p>余生多喜乐，长安久无忧。</p>
+  `;
+
+  // 如果已完成过问答，直接显示
+  if (appSave.quizCompleted) {
+    quizSection.innerHTML = '<p style="margin-top:14px;color:var(--celadon);">（文化问答已完成）</p>';
+    overlay.classList.add('active');
+  } else {
+    // 随机选题
+    const quiz = QUIZ_BANK[Math.floor(Math.random() * QUIZ_BANK.length)];
+    quizSection.innerHTML = `
+      <p style="margin-top:16px;color:var(--ink-light);font-size:13px;">答对以下国风文化题，解锁专属生日祝福：</p>
+      <p style="margin-top:8px;font-weight:700;letter-spacing:1px;">${quiz.question}</p>
+      <div class="quiz-options">
+        ${quiz.options.map((opt, i) => `
+          <button class="quiz-opt" data-idx="${i}">${['A','B','C'][i]}. ${opt}</button>
+        `).join('')}
+      </div>
+    `;
+
+    overlay.classList.add('active');
+
+    // 绑定选项事件
+    setTimeout(() => {
+      const opts = quizSection.querySelectorAll('.quiz-opt');
+      opts.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.dataset.idx);
+          opts.forEach(b => b.style.pointerEvents = 'none');
+          if (idx === quiz.answer) {
+            btn.classList.add('correct');
+            Sound.quizCorrect();
+            appSave.quizCompleted = true;
+            writeSave(appSave);
+            // 显示扩展祝福
+            setTimeout(() => {
+              const extBlessing = document.createElement('div');
+              extBlessing.className = 'msg-long';
+              extBlessing.style.cssText = 'margin-top:14px;color:var(--cinnabar);animation:cardUp 0.5s ease;';
+              extBlessing.innerHTML = `<p style="text-align:center;">—— 答对了 ——</p>${quiz.blessing.split('\n').map(l => `<p>${l}</p>`).join('')}`;
+              quizSection.appendChild(extBlessing);
+            }, 700);
+          } else {
+            btn.classList.add('wrong');
+            Sound.quizWrong();
+            // 高亮正确答案
+            opts[quiz.answer].classList.add('correct');
+            setTimeout(() => {
+              quizSection.innerHTML = '<p style="margin-top:14px;color:var(--cinnabar-light);">虽未答对，但心意不减。祝福依旧。</p>';
+            }, 1200);
+          }
+        });
+      });
+    }, 100);
+  }
+
+  document.getElementById('btnReplay').onclick = () => {
+    overlay.classList.remove('active');
+    stopPetals();
+    resetGameState();
+    startLevel(0);
+  };
+}
+
+// ==================== 19. 花瓣特效 ====================
+let petalParticles = [], petalAnimId = null;
+
+function spawnPetals(count, colors) {
+  const canvas = document.getElementById('petalCanvas');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  for (let i = 0; i < count; i++) {
+    petalParticles.push({
+      x: Math.random() * canvas.width,
+      y: -30 - Math.random() * canvas.height * 0.5,
+      size: Math.random() * 6 + 3,
+      speed: Math.random() * 1.2 + 0.6,
+      drift: (Math.random() - 0.5) * 0.5,
+      rotation: Math.random() * 360,
+      rotSpeed: (Math.random() - 0.5) * 2,
+      opacity: Math.random() * 0.4 + 0.3,
+      color: colors[Math.floor(Math.random() * colors.length)] || colors[0],
+      swing: Math.random() * 0.03 + 0.01,
+    });
+  }
+
+  if (!petalAnimId) {
+    function animate() {
+      const c = document.getElementById('petalCanvas');
+      const cx = c.getContext('2d');
+      cx.clearRect(0, 0, c.width, c.height);
+
+      petalParticles = petalParticles.filter(p => {
+        p.y += p.speed;
+        p.x += p.drift + Math.sin(p.y * p.swing) * 0.5;
+        p.rotation += p.rotSpeed;
+        if (p.y > c.height + 50) return false;
+
+        cx.save();
+        cx.translate(p.x, p.y);
+        cx.rotate((p.rotation * Math.PI) / 180);
+        cx.globalAlpha = p.opacity;
+        cx.fillStyle = p.color;
+        cx.beginPath();
+        cx.ellipse(0, 0, p.size * 0.55, p.size, 0, 0, Math.PI * 2);
+        cx.fill();
+        // 小花瓣内部
+        cx.fillStyle = 'rgba(255,255,255,0.3)';
+        cx.beginPath();
+        cx.ellipse(0, -p.size * 0.15, p.size * 0.3, p.size * 0.4, 0, 0, Math.PI * 2);
+        cx.fill();
+        cx.restore();
+        return true;
+      });
+
+      if (petalParticles.length > 0) {
+        petalAnimId = requestAnimationFrame(animate);
+      } else {
+        petalAnimId = null;
+      }
+    }
+    petalAnimId = requestAnimationFrame(animate);
+  }
+}
+
+function stopPetals() {
+  petalParticles = [];
+  if (petalAnimId) { cancelAnimationFrame(petalAnimId); petalAnimId = null; }
+  const canvas = document.getElementById('petalCanvas');
+  if (canvas) { const cx = canvas.getContext('2d'); cx.clearRect(0, 0, canvas.width, canvas.height); }
+}
+
+// ==================== 20. 初始化 ====================
+function resetGameState() {
+  G.isProcessing = false;
+  G.selected = null;
+  G.score = 0;
+  if (G.rabbitAI) G.rabbitAI.stop();
+  G.rabbitAI = null;
+}
+
+function init() {
+  // 粒子引擎
+  fxEngine = new ParticleEngine('fxCanvas');
+
+  // 存档按钮
+  const btnContinue = document.getElementById('btnContinue');
+  const hasSave = appSave.lastPlayed !== null || appSave.unlockedLevel > 0;
+  btnContinue.style.display = hasSave ? 'inline-block' : 'none';
+
+  btnContinue.addEventListener('click', () => {
+    document.querySelectorAll('.overlay').forEach(o => o.classList.remove('active'));
+    stopPetals();
+    resetGameState();
+    const lvl = Math.min(appSave.unlockedLevel, TOTAL_LEVELS - 1);
+    startLevel(lvl);
+  });
+
+  document.getElementById('btnReset').addEventListener('click', () => {
+    if (confirm('确定要重新从头开始吗？所有进度将被清除。')) {
+      localStorage.removeItem(SAVE_KEY);
+      appSave = createDefaultSave();
+      btnContinue.style.display = 'none';
+      document.querySelectorAll('.overlay').forEach(o => o.classList.remove('active'));
+      stopPetals();
+      resetGameState();
+      startLevel(0);
+      updateStats();
+    }
+  });
+
+  // 道具按钮
+  document.getElementById('powHammer').addEventListener('click', useHammer);
+  document.getElementById('powWind').addEventListener('click', useWind);
+
+  // 弹窗背景点击关闭
+  document.querySelectorAll('.overlay').forEach(ov => {
+    ov.addEventListener('click', (e) => {
+      if (e.target === ov) {
+        // 不关闭终极贺卡
+        if (ov.id === 'overlayBirthday') return;
+        ov.classList.remove('active');
+        stopPetals();
+      }
+    });
+  });
+
+  // 窗口大小变化
+  window.addEventListener('resize', () => {
+    if (fxEngine) fxEngine._resize();
+    if (G.rabbitAI && G.rabbitAI.pos) G.rabbitAI.refreshPosition();
+  });
+
+  // 方向变化（移动端）
+  window.addEventListener('orientationchange', () => {
+    setTimeout(() => {
+      if (fxEngine) fxEngine._resize();
+      if (G.rabbitAI && G.rabbitAI.pos) G.rabbitAI.refreshPosition();
+    }, 300);
+  });
+
+  // 开始游戏
+  const startLvl = Math.min(appSave.unlockedLevel, TOTAL_LEVELS - 1);
+  startLevel(startLvl);
+
+  console.log('🎋 赠陈·生辰消趣 国风三消已就绪');
+  console.log('   SVG国风图案 | 玉兔桌宠 | 20关自动生成 | 分级特效 | 本地存档');
+  console.log('   [CUSTOM] 搜索关键字快速定位可修改区域');
+}
+
+init();
+</script></body></html>
